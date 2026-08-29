@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'screens/main_screen.dart';
 import 'package:asmrapp/core/theme/app_theme.dart';
 import 'package:asmrapp/core/theme/theme_controller.dart';
+import 'package:dynamic_color/dynamic_color.dart';
 import 'screens/search_screen.dart';
 
 void main() async {
@@ -33,19 +34,25 @@ class MyApp extends StatelessWidget {
       ],
       child: Consumer<ThemeController>(
         builder: (context, themeController, child) {
-          return MaterialApp(
-            title: Strings.appName,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: themeController.themeMode,
-            home: const MainScreen(),
-            routes: {
-              // '/player': (context) => const PlayerScreen(),
-              '/search': (context) {
-                final keyword =
-                    ModalRoute.of(context)?.settings.arguments as String?;
-                return SearchScreen(initialKeyword: keyword);
-              },
+          return DynamicColorBuilder(
+            builder: (lightDynamic, darkDynamic) {
+              return MaterialApp(
+                title: Strings.appName,
+                // Dynamic Color 利用可能時は壁紙ベースのスキーム、
+                // 利用不可時は null → AppColors 固定スキームにフォールバック
+                theme: AppTheme.light(lightDynamic),
+                darkTheme: AppTheme.dark(darkDynamic),
+                themeMode: themeController.themeMode,
+                home: const MainScreen(),
+                routes: {
+                  // '/player': (context) => const PlayerScreen(),
+                  '/search': (context) {
+                    final keyword =
+                        ModalRoute.of(context)?.settings.arguments as String?;
+                    return SearchScreen(initialKeyword: keyword);
+                  },
+                },
+              );
             },
           );
         },

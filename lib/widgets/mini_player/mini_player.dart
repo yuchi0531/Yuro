@@ -7,7 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'mini_player_cover.dart';
 
 class MiniPlayer extends StatelessWidget {
-  static const height = 48.0;
+  static const height = 58.0;
   
   const MiniPlayer({super.key});
 
@@ -63,6 +63,7 @@ class MiniPlayer extends StatelessWidget {
           },
           child: Container(
             height: height,
+            clipBehavior: Clip.hardEdge,
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               boxShadow: [
