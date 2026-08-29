@@ -57,7 +57,7 @@ class FilterWithKeyword extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '有字幕',
+                          '字幕あり',
                           style: TextStyle(
                             color: hasSubtitle 
                                 ? colorScheme.primary 

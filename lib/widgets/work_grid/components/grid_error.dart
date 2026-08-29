@@ -32,7 +32,7 @@ class GridError extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('重试'),
+              label: const Text('再試行'),
             ),
           ],
         ],

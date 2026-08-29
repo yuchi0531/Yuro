@@ -20,7 +20,7 @@ class MarkSelectionDialog extends StatelessWidget {
     return AlertDialog(
       backgroundColor: isDark ? const Color(0xFF2C2C2C) : Colors.white,
       title: Text(
-        '标记状态',
+        'マーク状態',
         style: TextStyle(
           color: isDark ? Colors.white70 : Colors.black87,
         ),

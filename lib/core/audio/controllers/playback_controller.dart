@@ -46,7 +46,7 @@ class PlaybackController {
       AppLogger.error('切换下一曲失败', e, stack);
       AudioErrorHandler.handleError(
         AudioErrorType.playback,
-        '切换下一曲',
+        '次の曲へ切り替え',
         e,
         stack,
       );
@@ -79,7 +79,7 @@ class PlaybackController {
       AppLogger.error('切换上一曲失败', e, stack);
       AudioErrorHandler.handleError(
         AudioErrorType.playback,
-        '切换上一曲',
+        '前の曲へ切り替え',
         e,
         stack,
       );
@@ -141,7 +141,7 @@ class PlaybackController {
       AppLogger.error('设置播放上下文失败', e, stack);
       AudioErrorHandler.handleError(
         AudioErrorType.context,
-        '设置播放上下文',
+        '再生コンテキストの設定',
         e,
         stack,
       );

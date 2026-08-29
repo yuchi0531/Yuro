@@ -38,7 +38,7 @@ class _MainScreenState extends State<MainScreen> {
   late final RecommendViewModel _recommendViewModel;
   late final PlaylistsViewModel _playlistsViewModel;
 
-  final _titles = const ['收藏', '主页', '为你推荐', '热门作品'];
+  final _titles = const ['お気に入り', 'ホーム', 'おすすめ', '人気作品'];
 
   // 页面内容列表
   // 注意：这些页面不应该创建自己的 ViewModel 实例
@@ -166,22 +166,22 @@ class _MainScreenState extends State<MainScreen> {
                     NavigationDestination(
                       icon: Icon(Icons.favorite_outline),
                       selectedIcon: Icon(Icons.favorite),
-                      label: '收藏',
+                      label: 'お気に入り',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.home_outlined),
                       selectedIcon: Icon(Icons.home),
-                      label: '主页',
+                      label: 'ホーム',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.recommend_outlined),
                       selectedIcon: Icon(Icons.recommend),
-                      label: '推荐',
+                      label: 'おすすめ',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.trending_up_outlined),
                       selectedIcon: Icon(Icons.trending_up),
-                      label: '热门',
+                      label: '人気',
                     ),
                   ],
                 ),

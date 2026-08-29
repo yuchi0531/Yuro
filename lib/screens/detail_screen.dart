@@ -99,7 +99,7 @@ class DetailScreen extends StatelessWidget {
                         } catch (e) {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('播放失败: $e')),
+                              SnackBar(content: Text('再生に失敗しました: $e')),
                             );
                           }
                         }

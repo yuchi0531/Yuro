@@ -21,7 +21,7 @@ class WorkFooter extends StatelessWidget {
               ),
         ),
         Text(
-          '销量 ${work.dlCount ?? 0}',
+          '売上 ${work.dlCount ?? 0}',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 fontSize: 10,
               ),

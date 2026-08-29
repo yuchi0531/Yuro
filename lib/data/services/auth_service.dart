@@ -29,14 +29,14 @@ class AuthService {
         return authResp;
       }
 
-      throw Exception('登录失败: ${response.statusCode}');
+      throw Exception('ログインに失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('登录请求失败', e);
       AppLogger.error('错误详情: ${e.response?.data}');
-      throw Exception('网络请求失败: ${e.message}');
+      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
     } catch (e) {
       AppLogger.error('登录失败', e);
-      throw Exception('登录失败: $e');
+      throw Exception('ログインに失敗しました: $e');
     }
   }
 } 

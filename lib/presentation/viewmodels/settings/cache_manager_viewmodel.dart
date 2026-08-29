@@ -40,7 +40,7 @@ class CacheManagerViewModel extends ChangeNotifier {
       _error = null;
     } catch (e) {
       AppLogger.error('加载缓存大小失败', e);
-      _error = '加载失败: $e';
+      _error = '読み込みに失敗しました: $e';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -58,7 +58,7 @@ class CacheManagerViewModel extends ChangeNotifier {
       _error = null;
     } catch (e) {
       AppLogger.error('清理音频缓存失败', e);
-      _error = '清理失败: $e';
+      _error = '削除に失敗しました: $e';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -76,7 +76,7 @@ class CacheManagerViewModel extends ChangeNotifier {
       _error = null;
     } catch (e) {
       AppLogger.error('清理字幕缓存失败', e);
-      _error = '清理失败: $e';
+      _error = '削除に失敗しました: $e';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -98,7 +98,7 @@ class CacheManagerViewModel extends ChangeNotifier {
       _error = null;
     } catch (e) {
       AppLogger.error('清理缓存失败', e);
-      _error = '清理失败: $e';
+      _error = '削除に失敗しました: $e';
     } finally {
       _isLoading = false;
       notifyListeners();

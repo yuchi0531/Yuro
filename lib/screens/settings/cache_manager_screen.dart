@@ -11,7 +11,7 @@ class CacheManagerScreen extends StatelessWidget {
       create: (_) => CacheManagerViewModel()..loadCacheSize(),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('缓存管理'),
+          title: const Text('キャッシュ管理'),
         ),
         body: Consumer<CacheManagerViewModel>(
           builder: (context, viewModel, _) {
@@ -32,49 +32,49 @@ class CacheManagerScreen extends StatelessWidget {
               children: [
                 // 音频缓存
                 ListTile(
-                  title: const Text('音频缓存'),
+                  title: const Text('音声キャッシュ'),
                   subtitle: Text(viewModel.audioCacheSizeFormatted),
                   trailing: TextButton(
-                    onPressed: viewModel.isLoading 
-                      ? null 
+                    onPressed: viewModel.isLoading
+                      ? null
                       : () => viewModel.clearAudioCache(),
-                    child: const Text('清理'),
+                    child: const Text('削除'),
                   ),
                 ),
                 const Divider(),
-                
+
                 // 字幕缓存
                 ListTile(
-                  title: const Text('字幕缓存'),
+                  title: const Text('字幕キャッシュ'),
                   subtitle: Text(viewModel.subtitleCacheSizeFormatted),
                   trailing: TextButton(
-                    onPressed: viewModel.isLoading 
-                      ? null 
+                    onPressed: viewModel.isLoading
+                      ? null
                       : () => viewModel.clearSubtitleCache(),
-                    child: const Text('清理'),
+                    child: const Text('削除'),
                   ),
                 ),
                 const Divider(),
-                
+
                 // 总缓存大小
                 ListTile(
-                  title: const Text('总缓存大小'),
+                  title: const Text('合計キャッシュサイズ'),
                   subtitle: Text(viewModel.totalCacheSizeFormatted),
                   trailing: TextButton(
-                    onPressed: viewModel.isLoading 
-                      ? null 
+                    onPressed: viewModel.isLoading
+                      ? null
                       : () => viewModel.clearAllCache(),
-                    child: const Text('清理全部'),
+                    child: const Text('すべて削除'),
                   ),
                 ),
                 const Divider(),
-                
+
                 // 缓存说明
                 const ListTile(
-                  title: Text('缓存说明'),
+                  title: Text('キャッシュについて'),
                   subtitle: Text(
-                    '缓存用于存储最近播放的音频文件和字幕文件，以提高再次播放时的加载速度。'
-                    '系统会自动清理过期和超量的缓存。'
+                    'キャッシュは最近再生した音声ファイルや字幕ファイルを保存し、再再生時の読み込みを高速化するために使用されます。'
+                    '期限切れや上限超過のキャッシュは自動的に削除されます。'
                   ),
                 ),
               ],

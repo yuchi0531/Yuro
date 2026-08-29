@@ -62,7 +62,7 @@ class _SimilarWorksScreenState extends State<SimilarWorksScreen> {
       value: _viewModel,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('相关推荐'),
+          title: const Text('関連作品'),
           actions: [
             Consumer<SimilarWorksViewModel>(
               builder: (context, viewModel, _) => IconButton(

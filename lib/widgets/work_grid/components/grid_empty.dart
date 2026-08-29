@@ -27,7 +27,7 @@ class GridEmpty extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            message ?? '暂无内容',
+            message ?? 'コンテンツがありません',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: Theme.of(context).colorScheme.outline,
                 ),

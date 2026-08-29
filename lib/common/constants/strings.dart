@@ -3,26 +3,26 @@ class Strings {
   static const String appName = 'asmr.one';
 
   // Common
-  static const String loading = '加载中...';
-  static const String error = '出错了';
-  static const String retry = '重试';
-  static const String cancel = '取消';
-  static const String confirm = '确认';
+  static const String loading = '読み込み中...';
+  static const String error = 'エラーが発生しました';
+  static const String retry = '再試行';
+  static const String cancel = 'キャンセル';
+  static const String confirm = '確認';
 
   // Home
-  static const String search = '搜索';
-  static const String musicList = '音乐列表将在这里显示';
+  static const String search = '検索';
+  static const String musicList = '音楽リストがここに表示されます';
 
   // Player
-  static const String nowPlaying = '正在播放';
-  static const String playerPlaceholder = '播放器控件将在这里显示';
+  static const String nowPlaying = '再生中';
+  static const String playerPlaceholder = 'プレイヤーコントロールがここに表示されます';
 
   // Detail
-  static const String detail = '音乐详情';
-  static const String detailPlaceholder = '音乐详细信息将在这里显示';
+  static const String detail = '作品詳細';
+  static const String detailPlaceholder = '作品の詳細情報がここに表示されます';
 
   // Drawer
-  static const String home = '主页';
-  static const String favorites = '我的收藏';
-  static const String settings = '设置';
+  static const String home = 'ホーム';
+  static const String favorites = 'お気に入り';
+  static const String settings = '設定';
 }

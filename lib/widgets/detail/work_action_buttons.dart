@@ -32,26 +32,26 @@ class WorkActionButtons extends StatelessWidget {
         children: [
           _ActionButton(
             icon: Icons.favorite_border,
-            label: '收藏',
+            label: 'お気に入り',
             onTap: onFavoriteTap,
             loading: loadingFavorite,
           ),
           _ActionButton(
             icon: Icons.bookmark_border,
-            label: currentMarkStatus?.label ?? '标记',
+            label: currentMarkStatus?.label ?? 'マーク',
             onTap: onMarkTap,
             loading: loadingMark,
           ),
           _ActionButton(
             icon: Icons.star_border,
-            label: '评分',
+            label: '評価',
             onTap: () {
               // TODO: 实现评分功能
             },
           ),
           _ActionButton(
             icon: Icons.recommend,
-            label: checkingRecommendations ? '检查中' : (hasRecommendations ? '相关推荐' : '暂无推荐'),
+            label: checkingRecommendations ? '確認中' : (hasRecommendations ? '関連作品' : '関連作品なし'),
             onTap: hasRecommendations ? onRecommendationsTap : null,
             loading: checkingRecommendations,
           ),

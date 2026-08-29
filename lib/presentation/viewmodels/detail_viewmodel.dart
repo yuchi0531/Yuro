@@ -118,15 +118,15 @@ class DetailViewModel extends ChangeNotifier {
 
   Future<void> playFile(Child file, BuildContext context) async {
     if (file.type?.toLowerCase() != 'audio') {
-      throw Exception('不支持的文件类型: ${file.type}');
+      throw Exception('サポートされていないファイル形式: ${file.type}');
     }
 
     if (file.mediaDownloadUrl == null) {
-      throw Exception('无法播放：文件URL不存在');
+      throw Exception('再生できません: ファイルURLが存在しません');
     }
 
     if (_files == null) {
-      throw Exception('文件列表未加载');
+      throw Exception('ファイル一覧が読み込まれていません');
     }
 
     try {
@@ -195,7 +195,7 @@ class DetailViewModel extends ChangeNotifier {
             } catch (e) {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('操作失败: $e')),
+                  SnackBar(content: Text('操作に失敗しました: $e')),
                 );
               }
             }
@@ -231,7 +231,7 @@ class DetailViewModel extends ChangeNotifier {
         notifyListeners();
       }
       
-      final action = (playlist.exist ?? false) ? '移除' : '添加';
+      final action = (playlist.exist ?? false) ? '削除' : '追加';
       AppLogger.info('$action收藏成功: ${playlist.name}');
     } catch (e) {
       AppLogger.error('切换收藏状态失败', e);
@@ -272,7 +272,7 @@ class DetailViewModel extends ChangeNotifier {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('已标记为${status.label}'),
+                  content: Text('${status.label}にマークしました'),
                   duration: const Duration(seconds: 2),
                   behavior: SnackBarBehavior.floating,
                 ),
@@ -281,7 +281,7 @@ class DetailViewModel extends ChangeNotifier {
           } catch (e) {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('标记失败: $e')),
+                SnackBar(content: Text('マークに失敗しました: $e')),
               );
             }
           }

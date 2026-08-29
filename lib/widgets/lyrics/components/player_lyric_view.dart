@@ -95,7 +95,7 @@ class _PlayerLyricViewState extends State<PlayerLyricView> {
 
         if (subtitleList == null || subtitleList.subtitles.isEmpty) {
           return const Center(
-            child: Text('无歌词'),
+            child: Text('歌詞なし'),
           );
         }
 

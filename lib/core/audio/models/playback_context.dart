@@ -18,21 +18,21 @@ class PlaybackContext {
     if (playlist.isEmpty) {
       throw AudioError(
         AudioErrorType.state,
-        '无效的播放列表状态：播放列表为空',
+        '無効なプレイリスト状態: プレイリストが空です',
       );
     }
     
     if (currentIndex < 0 || currentIndex >= playlist.length) {
       throw AudioError(
         AudioErrorType.state,
-        '无效的播放列表索引：$currentIndex，列表长度：${playlist.length}',
+        '無効なプレイリストインデックス: $currentIndex（リスト長: ${playlist.length}）',
       );
     }
 
     if (!playlist.contains(currentFile)) {
       throw AudioError(
         AudioErrorType.state,
-        '当前文件不在播放列表中',
+        '現在のファイルはプレイリストに含まれていません',
       );
     }
   }

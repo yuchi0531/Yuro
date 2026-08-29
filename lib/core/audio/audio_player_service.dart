@@ -72,13 +72,13 @@ class AudioPlayerService implements IAudioPlayerService {
     } catch (e, stack) {
       AudioErrorHandler.handleError(
         AudioErrorType.init,
-        '音频播放器初始化',
+        'オーディオプレイヤーの初期化',
         e,
         stack,
       );
       AudioErrorHandler.throwError(
         AudioErrorType.init,
-        '音频播放器初始化',
+        'オーディオプレイヤーの初期化',
         e,
       );
     }
@@ -163,7 +163,7 @@ class AudioPlayerService implements IAudioPlayerService {
     } catch (e, stack) {
       AudioErrorHandler.handleError(
         AudioErrorType.init,
-        '恢复播放状态',
+        '再生状態の復元',
         e,
         stack,
       );

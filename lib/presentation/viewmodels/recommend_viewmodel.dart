@@ -88,7 +88,7 @@ class RecommendViewModel extends ChangeNotifier {
     // 检查是否已登录
     final uuid = _authViewModel.recommenderUuid;
     if (uuid == null) {
-      _error = '请先登录';
+      _error = '先にログインしてください';
       notifyListeners();
       return;
     }

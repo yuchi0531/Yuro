@@ -42,15 +42,15 @@ class AudioErrorHandler {
   static String _getErrorMessage(AudioErrorType type, String operation) {
     switch (type) {
       case AudioErrorType.playback:
-        return '播放操作失败: $operation';
+        return '再生操作に失敗しました: $operation';
       case AudioErrorType.playlist:
-        return '播放列表操作失败: $operation';
+        return 'プレイリスト操作に失敗しました: $operation';
       case AudioErrorType.state:
-        return '状态操作失败: $operation';
+        return '状態操作に失敗しました: $operation';
       case AudioErrorType.context:
-        return '上下文操作失败: $operation';
+        return 'コンテキスト操作に失敗しました: $operation';
       case AudioErrorType.init:
-        return '初始化失败: $operation';
+        return '初期化に失敗しました: $operation';
     }
   }
 } 

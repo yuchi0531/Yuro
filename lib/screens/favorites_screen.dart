@@ -48,7 +48,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       value: _viewModel,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('我的收藏'),
+          title: const Text('お気に入り'),
         ),
         drawer: const DrawerMenu(),
         body: Consumer<FavoritesViewModel>(

@@ -70,7 +70,7 @@ class PopularViewModel extends PaginatedWorksViewModel {
   }
 
   @override
-  String get pageName => '热门列表';
+  String get pageName => '人気リスト';
 
   @override
   Future<WorksResponse> fetchPage(int page) {

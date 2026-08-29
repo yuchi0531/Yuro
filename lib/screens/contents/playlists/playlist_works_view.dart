@@ -59,7 +59,7 @@ class PlaylistWorksView extends StatelessWidget {
                   totalPages: viewModel.totalPages,
                   onPageChanged: (page) => viewModel.loadWorks(page: page),
                   layoutStrategy: _layoutStrategy,
-                  emptyMessage: '暂无作品',
+                  emptyMessage: '作品がありません',
                 ),
               ),
             ],

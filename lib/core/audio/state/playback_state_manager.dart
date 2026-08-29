@@ -120,7 +120,7 @@ class PlaybackStateManager {
     } catch (e, stack) {
       AudioErrorHandler.handleError(
         AudioErrorType.state,
-        '保存播放状态',
+        '再生状態の保存',
         e,
         stack,
       );
@@ -133,7 +133,7 @@ class PlaybackStateManager {
     } catch (e, stack) {
       AudioErrorHandler.handleError(
         AudioErrorType.state,
-        '加载播放状态',
+        '再生状態の読み込み',
         e,
         stack,
       );

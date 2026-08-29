@@ -29,7 +29,7 @@ class PlaylistsListView extends StatelessWidget {
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: viewModel.refresh,
-                  child: const Text('重试'),
+                  child: const Text('再試行'),
                 ),
               ],
             ),
@@ -48,7 +48,7 @@ class PlaylistsListView extends StatelessWidget {
                     return ListTile(
                       leading: const Icon(Icons.playlist_play),
                       title: Text(viewModel.getDisplayName(playlist.name)),
-                      subtitle: Text('${playlist.worksCount ?? 0} 个作品'),
+                      subtitle: Text('${playlist.worksCount ?? 0} 作品'),
                       onTap: () => onPlaylistSelected(playlist),
                     );
                   },

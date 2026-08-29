@@ -61,7 +61,7 @@ class SubtitleLoader {
         
         return _parseSubtitleContent(content);
       } else {
-        throw Exception('字幕下载失败: ${response.statusCode}');
+        throw Exception('字幕のダウンロードに失敗しました: ${response.statusCode}');
       }
     } catch (e) {
       AppLogger.debug('字幕加载失败: $e');
@@ -75,7 +75,7 @@ class SubtitleLoader {
     
     final parser = SubtitleParserFactory.getParser(content);
     if (parser == null) {
-      throw Exception('不支持的字幕格式');
+      throw Exception('サポートされていない字幕形式です');
     }
     
     final subtitleList = parser.parse(content);

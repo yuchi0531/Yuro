@@ -83,23 +83,23 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
   String _getOrderText(String order, String sort) {
     switch (order) {
       case 'create_date':
-        return sort == 'desc' ? '最新收录' : '最早收录';
+        return sort == 'desc' ? '最新収録' : '最も古い収録';
       case 'release':
-        return sort == 'desc' ? '发售日期倒序' : '发售日期顺序';
+        return sort == 'desc' ? '発売日（新しい順）' : '発売日（古い順）';
       case 'dl_count':
-        return sort == 'desc' ? '销量倒序' : '销量顺序';
+        return sort == 'desc' ? '売上（多い順）' : '売上（少ない順）';
       case 'price':
-        return sort == 'desc' ? '价格倒序' : '价格顺序';
+        return sort == 'desc' ? '価格（高い順）' : '価格（安い順）';
       case 'rate_average_2dp':
-        return '评价倒序';
+        return '評価（高い順）';
       case 'review_count':
-        return '评论数量倒序';
+        return 'レビュー数（多い順）';
       case 'id':
-        return sort == 'desc' ? 'RJ号倒序' : 'RJ号顺序';
+        return sort == 'desc' ? 'RJ番号（降順）' : 'RJ番号（昇順）';
       case 'random':
-        return '随机排序';
+        return 'ランダム';
       default:
-        return '排序';
+        return '並び替え';
     }
   }
 
@@ -121,7 +121,7 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      hintText: '搜索...',
+                      hintText: '検索...',
                       filled: true,
                       fillColor: Theme.of(context)
                           .colorScheme
@@ -179,47 +179,47 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
                           itemBuilder: (context) => [
                             const PopupMenuItem(
                               value: ('create_date', 'desc'),
-                              child: Text('最新收录'),
+                              child: Text('最新収録'),
                             ),
                             const PopupMenuItem(
                               value: ('release', 'desc'),
-                              child: Text('发售日期倒序'),
+                              child: Text('発売日（新しい順）'),
                             ),
                             const PopupMenuItem(
                               value: ('release', 'asc'),
-                              child: Text('发售日期顺序'),
+                              child: Text('発売日（古い順）'),
                             ),
                             const PopupMenuItem(
                               value: ('dl_count', 'desc'),
-                              child: Text('销量倒序'),
+                              child: Text('売上（多い順）'),
                             ),
                             const PopupMenuItem(
                               value: ('price', 'asc'),
-                              child: Text('价格顺序'),
+                              child: Text('価格（安い順）'),
                             ),
                             const PopupMenuItem(
                               value: ('price', 'desc'),
-                              child: Text('价格倒序'),
+                              child: Text('価格（高い順）'),
                             ),
                             const PopupMenuItem(
                               value: ('rate_average_2dp', 'desc'),
-                              child: Text('评价倒序'),
+                              child: Text('評価（高い順）'),
                             ),
                             const PopupMenuItem(
                               value: ('review_count', 'desc'),
-                              child: Text('评论数量倒序'),
+                              child: Text('レビュー数（多い順）'),
                             ),
                             const PopupMenuItem(
                               value: ('id', 'desc'),
-                              child: Text('RJ号倒序'),
+                              child: Text('RJ番号（降順）'),
                             ),
                             const PopupMenuItem(
                               value: ('id', 'asc'),
-                              child: Text('RJ号顺序'),
+                              child: Text('RJ番号（昇順）'),
                             ),
                             const PopupMenuItem(
                               value: ('random', 'desc'),
-                              child: Text('随机排序'),
+                              child: Text('ランダム'),
                             ),
                           ],
                           onSelected: (value) =>
@@ -238,11 +238,11 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
                 Widget? emptyWidget;
                 if (viewModel.works.isEmpty && viewModel.keyword.isEmpty) {
                   emptyWidget = const Center(
-                    child: Text('输入关键词开始搜索'),
+                    child: Text('キーワードを入力して検索'),
                   );
                 } else if (viewModel.works.isEmpty) {
                   emptyWidget = const Center(
-                    child: Text('没有找到相关结果'),
+                    child: Text('結果が見つかりませんでした'),
                   );
                 }
 

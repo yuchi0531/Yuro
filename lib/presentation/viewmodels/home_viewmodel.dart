@@ -107,7 +107,7 @@ class HomeViewModel extends PaginatedWorksViewModel {
   }
 
   @override
-  String get pageName => '主页';
+  String get pageName => 'ホーム';
 
   @override
   Future<WorksResponse> fetchPage(int page) {

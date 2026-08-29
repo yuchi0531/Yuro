@@ -131,9 +131,9 @@ class PlaylistsViewModel extends ChangeNotifier {
   String getDisplayName(String? name) {
     switch (name) {
       case '__SYS_PLAYLIST_MARKED':
-        return '我标记的';
+        return 'マークした作品';
       case '__SYS_PLAYLIST_LIKED':
-        return '我喜欢的';
+        return 'いいねした作品';
       default:
         return name ?? '';
     }

@@ -50,7 +50,7 @@ class DrawerMenu extends StatelessWidget {
                 return ListTile(
                   leading: const Icon(Icons.person),
                   title: Text(
-                    authVM.isLoggedIn ? authVM.username ?? '' : '登录',
+                    authVM.isLoggedIn ? authVM.username ?? '' : 'ログイン',
                   ),
                   onTap: () {
                     Navigator.pop(context);
@@ -95,7 +95,7 @@ class DrawerMenu extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.storage),
-              title: const Text('缓存管理'),
+              title: const Text('キャッシュ管理'),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
@@ -124,7 +124,7 @@ class DrawerMenu extends StatelessWidget {
               builder: (context, _) {
                 final controller = GetIt.I<WakeLockController>();
                 return SwitchListTile(
-                  title: const Text('屏幕常亮'),
+                  title: const Text('画面常時点灯'),
                   value: controller.enabled,
                   onChanged: (_) => controller.toggle(),
                 );
@@ -150,11 +150,11 @@ class DrawerMenu extends StatelessWidget {
   String _getThemeText(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.system:
-        return '跟随系统主题';
+        return 'システムに従う';
       case ThemeMode.light:
-        return '浅色模式';
+        return 'ライトモード';
       case ThemeMode.dark:
-        return '深色模式';
+        return 'ダークモード';
     }
   }
 }

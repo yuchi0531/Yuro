@@ -23,27 +23,27 @@ class FilterPanel extends StatelessWidget {
   String _getOrderFieldText(String field) {
     switch (field) {
       case 'create_date':
-        return '收录时间';
+        return '収録日時';
       case 'release':
-        return '发售日期';
+        return '発売日';
       case 'dl_count':
-        return '销量';
+        return '売上';
       case 'price':
-        return '价格';
+        return '価格';
       case 'rate_average_2dp':
-        return '评价';
+        return '評価';
       case 'review_count':
-        return '评论数量';
+        return 'レビュー数';
       case 'id':
-        return 'RJ号';
+        return 'RJ番号';
       case 'rating':
-        return '我的评价';
+        return '自分の評価';
       case 'nsfw':
-        return '全年龄';
+        return '全年齢';
       case 'random':
-        return '随机';
+        return 'ランダム';
       default:
-        return '排序';
+        return '並び替え';
     }
   }
 
@@ -81,7 +81,7 @@ class FilterPanel extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '有字幕',
+                          '字幕あり',
                           style: TextStyle(
                             color: hasSubtitle 
                                 ? Theme.of(context).colorScheme.primary 
@@ -116,16 +116,16 @@ class FilterPanel extends StatelessWidget {
                   ),
                 ),
                 itemBuilder: (context) => [
-                  _buildOrderMenuItem('收录时间', 'create_date'),
-                  _buildOrderMenuItem('发售日期', 'release'),
-                  _buildOrderMenuItem('销量', 'dl_count'),
-                  _buildOrderMenuItem('价格', 'price'),
-                  _buildOrderMenuItem('评价', 'rate_average_2dp'),
-                  _buildOrderMenuItem('评论数量', 'review_count'),
-                  _buildOrderMenuItem('RJ号', 'id'),
-                  _buildOrderMenuItem('我的评价', 'rating'),
-                  _buildOrderMenuItem('全年龄', 'nsfw'),
-                  _buildOrderMenuItem('随机', 'random'),
+                  _buildOrderMenuItem('収録日時', 'create_date'),
+                  _buildOrderMenuItem('発売日', 'release'),
+                  _buildOrderMenuItem('売上', 'dl_count'),
+                  _buildOrderMenuItem('価格', 'price'),
+                  _buildOrderMenuItem('評価', 'rate_average_2dp'),
+                  _buildOrderMenuItem('レビュー数', 'review_count'),
+                  _buildOrderMenuItem('RJ番号', 'id'),
+                  _buildOrderMenuItem('自分の評価', 'rating'),
+                  _buildOrderMenuItem('全年齢', 'nsfw'),
+                  _buildOrderMenuItem('ランダム', 'random'),
                 ],
               ),
             ),
@@ -148,7 +148,7 @@ class FilterPanel extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(isDescending ? '降序' : '升序'),
+                        Text(isDescending ? '降順' : '昇順'),
                         const SizedBox(width: 4),
                         Icon(
                           isDescending ? Icons.arrow_downward : Icons.arrow_upward,

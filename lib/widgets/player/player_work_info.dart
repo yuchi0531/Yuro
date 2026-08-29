@@ -21,7 +21,7 @@ class PlayerWorkInfo extends StatelessWidget {
           SizedBox(
             height: Theme.of(context).textTheme.titleMedium!.fontSize! * 1.5,
             child: Marquee(
-              text: this.context?.work.title ?? '未知作品',
+              text: this.context?.work.title ?? '不明な作品',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -43,7 +43,7 @@ class PlayerWorkInfo extends StatelessWidget {
                     ?.map((va) => va['name'] as String?)
                     .where((name) => name != null)
                     .join('、') ?? 
-                '未知演员',
+                '不明な声優',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                 ),

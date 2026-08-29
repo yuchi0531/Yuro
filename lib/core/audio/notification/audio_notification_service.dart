@@ -23,7 +23,7 @@ class AudioNotificationService {
         builder: () => AudioPlayerHandler(_player, _eventHub),
         config: const AudioServiceConfig(
           androidNotificationChannelId: 'com.asmrapp.audio',
-          androidNotificationChannelName: 'ASMR One 播放器',
+          androidNotificationChannelName: 'ASMR One プレイヤー',
           androidNotificationOngoing: true,
           androidStopForegroundOnPause: true,
         ),
