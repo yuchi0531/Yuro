@@ -141,18 +141,6 @@ class PlaybackStateManager {
     }
   }
 
-  void _setupEventListeners() {
-    // 处理初始状态请求
-    _subscriptions.add(
-      _eventHub.requestInitialState.listen((_) {
-        _eventHub.emit(InitialStateEvent(
-          _currentTrack,
-          _currentContext
-        ));
-      }),
-    );
-  }
-
   void dispose() {
     for (var subscription in _subscriptions) {
       subscription.cancel();

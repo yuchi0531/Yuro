@@ -172,9 +172,4 @@ class PlaybackContext {
     ).toList();
   }
 
-  // 工具方法：获取文件名（不含扩展名）
-  String? _getBaseName(String? filename) {
-    if (filename == null) return null;
-    return filename.replaceAll(RegExp(r'\.[^.]+$'), '');
-  }
 } 
