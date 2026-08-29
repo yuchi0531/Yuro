@@ -28,8 +28,8 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  final _pageController = PageController(initialPage: 1);
-  int _currentIndex = 1;
+  final _pageController = PageController(initialPage: 0);
+  int _currentIndex = 0;
 
   // 集中管理所有页面的 ViewModel
   // 这些 ViewModel 将通过 Provider 提供给子页面
@@ -38,16 +38,16 @@ class _MainScreenState extends State<MainScreen> {
   late final RecommendViewModel _recommendViewModel;
   late final PlaylistsViewModel _playlistsViewModel;
 
-  final _titles = const ['お気に入り', 'ホーム', 'おすすめ', '人気作品'];
+  final _titles = const ['ホーム', 'おすすめ', '人気作品', 'お気に入り'];
 
   // 页面内容列表
   // 注意：这些页面不应该创建自己的 ViewModel 实例
   // 而是应该通过 Provider.of 或 context.read 获取 MainScreen 提供的实例
   final _pages = const [
-    PlaylistsContent(),
     HomeContent(),
     RecommendContent(),
     PopularContent(),
+    PlaylistsContent(),
   ];
 
   @override
@@ -102,11 +102,11 @@ class _MainScreenState extends State<MainScreen> {
       child: Builder(
         builder: (context) {
           // 根据当前页面获取对应的总数
-          final totalCount = _currentIndex == 1
+          final totalCount = _currentIndex == 0
               ? context.watch<HomeViewModel>().pagination?.totalCount
-              : _currentIndex == 2
+              : _currentIndex == 1
                   ? context.watch<RecommendViewModel>().pagination?.totalCount
-                  : _currentIndex == 3
+                  : _currentIndex == 2
                       ? context.watch<PopularViewModel>().pagination?.totalCount
                       : null;
 
@@ -122,11 +122,11 @@ class _MainScreenState extends State<MainScreen> {
                 IconButton(
                   icon: const Icon(Icons.filter_list),
                   onPressed: () {
-                    if (_currentIndex == 1) {
+                    if (_currentIndex == 0) {
                       context.read<HomeViewModel>().toggleFilterPanel();
-                    } else if (_currentIndex == 2) {
+                    } else if (_currentIndex == 1) {
                       context.read<RecommendViewModel>().toggleFilterPanel();
-                    } else if (_currentIndex == 3) {
+                    } else if (_currentIndex == 2) {
                       context.read<PopularViewModel>().toggleFilterPanel();
                     }
                   },
@@ -164,11 +164,6 @@ class _MainScreenState extends State<MainScreen> {
                   onDestinationSelected: _onTabTapped,
                   destinations: const [
                     NavigationDestination(
-                      icon: Icon(Icons.favorite_outline),
-                      selectedIcon: Icon(Icons.favorite),
-                      label: 'お気に入り',
-                    ),
-                    NavigationDestination(
                       icon: Icon(Icons.home_outlined),
                       selectedIcon: Icon(Icons.home),
                       label: 'ホーム',
@@ -182,6 +177,11 @@ class _MainScreenState extends State<MainScreen> {
                       icon: Icon(Icons.trending_up_outlined),
                       selectedIcon: Icon(Icons.trending_up),
                       label: '人気',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.favorite_outline),
+                      selectedIcon: Icon(Icons.favorite),
+                      label: 'お気に入り',
                     ),
                   ],
                 ),
