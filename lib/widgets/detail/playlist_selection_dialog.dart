@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:asmrapp/data/models/playlists_with_exist_statu/playlist.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
+import 'package:asmrapp/presentation/viewmodels/playlists_viewmodel.dart';
 
 class PlaylistSelectionDialog extends StatefulWidget {
   final List<Playlist>? playlists;
@@ -67,7 +69,7 @@ class _PlaylistSelectionDialogState extends State<PlaylistSelectionDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'お気に入りフォルダに追加',
+                AppLocalizations.of(context).addToFavoriteFolders,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
@@ -98,7 +100,7 @@ class _PlaylistSelectionDialogState extends State<PlaylistSelectionDialog> {
               const SizedBox(height: 8),
               ElevatedButton(
                 onPressed: widget.onRetry,
-                child: const Text('再試行'),
+                child: Text(AppLocalizations.of(context).retry),
               ),
             ],
           ],
@@ -107,8 +109,8 @@ class _PlaylistSelectionDialogState extends State<PlaylistSelectionDialog> {
     }
 
     if (widget.playlists == null || widget.playlists!.isEmpty) {
-      return const Center(
-        child: Text('お気に入りフォルダがありません'),
+      return Center(
+        child: Text(AppLocalizations.of(context).noFavoriteFolders),
       );
     }
 
@@ -146,10 +148,14 @@ class _PlaylistSelectionDialogState extends State<PlaylistSelectionDialog> {
           isLoading: false,
         );
 
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '${newPlaylist.exist! ? '追加しました' : '削除しました'}: ${_getDisplayName(newPlaylist.name)}',
+              l10n.addRemoveResult(
+                playlistDisplayName(newPlaylist.name, l10n),
+                newPlaylist.exist! ? l10n.added : l10n.removed,
+              ),
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurface,
               ),
@@ -172,17 +178,6 @@ class _PlaylistSelectionDialogState extends State<PlaylistSelectionDialog> {
       }
     }
   }
-
-  String _getDisplayName(String? name) {
-    switch (name) {
-      case '__SYS_PLAYLIST_MARKED':
-        return 'マークした作品';
-      case '__SYS_PLAYLIST_LIKED':
-        return 'いいねした作品';
-      default:
-        return name ?? '';
-    }
-  }
 }
 
 class _PlaylistItem extends StatelessWidget {
@@ -194,22 +189,12 @@ class _PlaylistItem extends StatelessWidget {
     this.onTap,
   });
 
-  String _getDisplayName(String? name) {
-    switch (name) {
-      case '__SYS_PLAYLIST_MARKED':
-        return 'マークした作品';
-      case '__SYS_PLAYLIST_LIKED':
-        return 'いいねした作品';
-      default:
-        return name ?? '';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ListTile(
-      title: Text(_getDisplayName(state.playlist.name)),
-      subtitle: Text('${state.playlist.worksCount ?? 0} 作品'),
+      title: Text(playlistDisplayName(state.playlist.name, l10n)),
+      subtitle: Text(l10n.worksCount(state.playlist.worksCount ?? 0)),
       trailing: state.isLoading
           ? const SizedBox(
               width: 24,

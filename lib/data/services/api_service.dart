@@ -459,6 +459,86 @@ class ApiService {
     }
   }
 
+  /// 创建播放列表
+  Future<Playlist> createPlaylist(
+    String name, {
+    String description = '',
+    int privacy = 0,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/playlist/create-playlist',
+        data: {
+          'name': name,
+          'description': description,
+          'privacy': privacy,
+          'locale': 'zh-CN',
+          'works': [],
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final playlist = Playlist.fromJson(response.data);
+        AppLogger.info('创建播放列表成功: id=${playlist.id}, name=${playlist.name}');
+        return playlist;
+      }
+
+      throw Exception('プレイリストの作成に失敗しました: ${response.statusCode}');
+    } on DioException catch (e) {
+      AppLogger.error('网络请求失败', e, e.stackTrace);
+      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+    } catch (e, stackTrace) {
+      AppLogger.error('解析数据失败', e, stackTrace);
+      throw Exception('データの解析に失敗しました: $e');
+    }
+  }
+
+  /// 删除播放列表
+  Future<void> deletePlaylist(String playlistId) async {
+    try {
+      await _dio.post(
+        '/playlist/delete-playlist',
+        data: {
+          'id': playlistId,
+        },
+      );
+    } on DioException catch (e) {
+      AppLogger.error('网络请求失败', e, e.stackTrace);
+      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+    } catch (e, stackTrace) {
+      AppLogger.error('删除播放列表失败', e, stackTrace);
+      throw Exception('プレイリストの削除に失敗しました: $e');
+    }
+  }
+
+  /// 修改播放列表元数据
+  Future<void> editPlaylistMetadata(
+    String playlistId, {
+    required String name,
+    String description = '',
+    int privacy = 0,
+  }) async {
+    try {
+      await _dio.post(
+        '/playlist/edit-playlist-metadata',
+        data: {
+          'id': playlistId,
+          'data': {
+            'name': name,
+            'privacy': privacy,
+            'description': description,
+          },
+        },
+      );
+    } on DioException catch (e) {
+      AppLogger.error('网络请求失败', e, e.stackTrace);
+      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+    } catch (e, stackTrace) {
+      AppLogger.error('修改播放列表元数据失败', e, stackTrace);
+      throw Exception('プレイリスト情報の変更に失敗しました: $e');
+    }
+  }
+
   /// 获取播放列表中的作品
   Future<WorksResponse> getPlaylistWorks({
     required String playlistId,
