@@ -6,6 +6,7 @@ import 'package:asmrapp/data/models/files/files.dart';
 import 'package:asmrapp/data/models/files/child.dart';
 import 'package:asmrapp/data/models/works/work.dart';
 import 'package:asmrapp/data/services/api_service.dart';
+import 'package:asmrapp/utils/api_error_utils.dart';
 import 'package:asmrapp/core/audio/i_audio_player_service.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:asmrapp/core/audio/models/playback_context.dart';
@@ -117,7 +118,7 @@ class DetailViewModel extends ChangeNotifier {
     } catch (e) {
       if (e is! DioException || e.type != DioExceptionType.cancel) {
         AppLogger.info('加载文件失败，用户取消请求');
-        _error = e.toString();
+        _error = userFriendlyApiError(e);
       }
     } finally {
       if (!_disposed) {
@@ -222,7 +223,7 @@ class DetailViewModel extends ChangeNotifier {
       AppLogger.info('收藏夹列表加载成功: ${_playlists?.length ?? 0}个收藏夹');
     } catch (e) {
       AppLogger.error('加载收藏夹列表失败', e);
-      _playlistsError = e.toString();
+      _playlistsError = userFriendlyApiError(e);
     } finally {
       _loadingPlaylists = false;
       notifyListeners();
@@ -255,7 +256,9 @@ class DetailViewModel extends ChangeNotifier {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      AppLocalizations.of(context).operationFailed('$e'),
+                      AppLocalizations.of(context).operationFailed(
+                        userFriendlyApiError(e),
+                      ),
                     ),
                   ),
                 );
@@ -349,7 +352,9 @@ class DetailViewModel extends ChangeNotifier {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    AppLocalizations.of(context).markFailed('$e'),
+                    AppLocalizations.of(context).markFailed(
+                      userFriendlyApiError(e),
+                    ),
                   ),
                 ),
               );

@@ -53,7 +53,7 @@ class ApiService {
       throw Exception('ファイル一覧の取得に失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('解析数据失败', e, stackTrace);
       throw Exception('データの解析に失敗しました: $e');
@@ -99,7 +99,7 @@ class ApiService {
       throw Exception('作品一覧の取得に失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('解析数据失败', e, stackTrace);
       throw Exception('データの解析に失敗しました: $e');
@@ -142,6 +142,9 @@ class ApiService {
       }
 
       throw Exception('検索に失敗しました: ${response.statusCode}');
+    } on DioException catch (e, stackTrace) {
+      AppLogger.error('网络请求失败', e, stackTrace);
+      rethrow;
     } catch (e) {
       throw Exception('検索リクエストに失敗しました: $e');
     }
@@ -169,7 +172,7 @@ class ApiService {
       throw Exception('お気に入り一覧の取得に失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('解析数据失败', e, stackTrace);
       throw Exception('データの解析に失敗しました: $e');
@@ -208,7 +211,7 @@ class ApiService {
       throw Exception('おすすめ一覧の取得に失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('解析数据失败', e, stackTrace);
       throw Exception('データの解析に失敗しました: $e');
@@ -245,7 +248,7 @@ class ApiService {
       throw Exception('人気一覧の取得に失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('解析数据失败', e, stackTrace);
       throw Exception('データの解析に失敗しました: $e');
@@ -296,7 +299,7 @@ class ApiService {
       throw Exception('関連作品の取得に失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('解析数据失败', e, stackTrace);
       throw Exception('データの解析に失敗しました: $e');
@@ -325,7 +328,7 @@ class ApiService {
       throw Exception('お気に入りフォルダ一覧の取得に失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('解析数据失败', e, stackTrace);
       throw Exception('データの解析に失敗しました: $e');
@@ -347,7 +350,7 @@ class ApiService {
       );
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('添加到收藏夹失败', e, stackTrace);
       throw Exception('お気に入りフォルダへの追加に失敗しました: $e');
@@ -369,7 +372,7 @@ class ApiService {
       );
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('从收藏夹移除失败', e, stackTrace);
       throw Exception('お気に入りフォルダからの削除に失敗しました: $e');
@@ -426,7 +429,7 @@ class ApiService {
       throw Exception('デフォルトのマーク先フォルダの取得に失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('解析数据失败', e, stackTrace);
       throw Exception('データの解析に失敗しました: $e');
@@ -452,7 +455,7 @@ class ApiService {
       throw Exception('プレイリストの取得に失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('解析数据失败', e, stackTrace);
       throw Exception('データの解析に失敗しました: $e');
@@ -486,7 +489,7 @@ class ApiService {
       throw Exception('プレイリストの作成に失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('解析数据失败', e, stackTrace);
       throw Exception('データの解析に失敗しました: $e');
@@ -504,7 +507,7 @@ class ApiService {
       );
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('删除播放列表失败', e, stackTrace);
       throw Exception('プレイリストの削除に失敗しました: $e');
@@ -532,7 +535,7 @@ class ApiService {
       );
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('修改播放列表元数据失败', e, stackTrace);
       throw Exception('プレイリスト情報の変更に失敗しました: $e');
@@ -568,7 +571,7 @@ class ApiService {
       throw Exception('プレイリスト作品の取得に失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('网络请求失败', e, e.stackTrace);
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e, stackTrace) {
       AppLogger.error('解析数据失败', e, stackTrace);
       throw Exception('データの解析に失敗しました: $e');

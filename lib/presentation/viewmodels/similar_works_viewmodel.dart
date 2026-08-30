@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:asmrapp/data/models/works/work.dart';
 import 'package:asmrapp/data/models/works/pagination.dart';
 import 'package:asmrapp/data/services/api_service.dart';
+import 'package:asmrapp/utils/api_error_utils.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -99,7 +100,7 @@ class SimilarWorksViewModel extends ChangeNotifier {
       AppLogger.info('第$page页相关推荐加载成功: ${response.works.length}个作品');
     } catch (e) {
       AppLogger.error('加载相关推荐失败', e);
-      _error = e.toString();
+      _error = userFriendlyApiError(e);
     } finally {
       _isLoading = false;
       notifyListeners();

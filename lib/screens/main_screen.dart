@@ -175,8 +175,8 @@ class _MainScreenState extends State<MainScreen> {
                       label: l10n.home,
                     ),
                     NavigationDestination(
-                      icon: const Icon(Icons.recommend_outlined),
-                      selectedIcon: const Icon(Icons.recommend),
+                      icon: const Icon(Icons.auto_awesome_outlined),
+                      selectedIcon: const Icon(Icons.auto_awesome),
                       label: l10n.recommend,
                     ),
                     NavigationDestination(
@@ -198,4 +198,4 @@ class _MainScreenState extends State<MainScreen> {
       ),
     );
   }
-} 
+}

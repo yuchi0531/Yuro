@@ -48,3 +48,6 @@ app.*.map.json
 
 # OpenCode session files
 .opencode/
+
+# Deepwork session files
+.slim/deepwork/

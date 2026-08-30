@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:asmrapp/data/models/works/work.dart';
 import 'package:asmrapp/data/models/works/pagination.dart';
 import 'package:asmrapp/data/services/api_service.dart';
+import 'package:asmrapp/utils/api_error_utils.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:get_it/get_it.dart';
 import 'package:asmrapp/core/filter/blocklist_repository.dart';
@@ -47,7 +48,7 @@ class PlaylistWorksViewModel extends ChangeNotifier {
       AppLogger.info('第$page页播放列表作品加载成功: ${response.works.length}个作品');
     } catch (e) {
       AppLogger.error('加载播放列表作品失败', e);
-      _error = e.toString();
+      _error = userFriendlyApiError(e);
     } finally {
       _isLoading = false;
       notifyListeners();

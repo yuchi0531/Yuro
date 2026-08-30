@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:asmrapp/data/models/my_lists/my_playlists/playlist.dart';
 import 'package:asmrapp/data/models/my_lists/my_playlists/pagination.dart';
 import 'package:asmrapp/data/services/api_service.dart';
+import 'package:asmrapp/utils/api_error_utils.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:get_it/get_it.dart';
 import 'package:asmrapp/core/filter/blocklist_repository.dart';
@@ -75,7 +76,7 @@ class PlaylistsViewModel extends ChangeNotifier {
       AppLogger.info('第$page页播放列表加载成功: ${_playlists?.length ?? 0}个播放列表');
     } catch (e) {
       AppLogger.error('加载播放列表失败', e);
-      _error = e.toString();
+      _error = userFriendlyApiError(e);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -130,7 +131,7 @@ class PlaylistsViewModel extends ChangeNotifier {
       AppLogger.info('第$page页播放列表作品加载成功: ${response.works.length}个作品');
     } catch (e) {
       AppLogger.error('加载播放列表作品失败', e);
-      _worksError = e.toString();
+      _worksError = userFriendlyApiError(e);
     } finally {
       _loadingWorks = false;
       notifyListeners();
@@ -150,7 +151,7 @@ class PlaylistsViewModel extends ChangeNotifier {
       return true;
     } catch (e) {
       AppLogger.error('创建播放列表失败', e);
-      _error = e.toString();
+      _error = userFriendlyApiError(e);
       notifyListeners();
       return false;
     }
@@ -169,7 +170,7 @@ class PlaylistsViewModel extends ChangeNotifier {
       return true;
     } catch (e) {
       AppLogger.error('删除播放列表失败', e);
-      _error = e.toString();
+      _error = userFriendlyApiError(e);
       notifyListeners();
       return false;
     }
@@ -193,7 +194,7 @@ class PlaylistsViewModel extends ChangeNotifier {
       return true;
     } catch (e) {
       AppLogger.error('重命名播放列表失败', e);
-      _error = e.toString();
+      _error = userFriendlyApiError(e);
       notifyListeners();
       return false;
     }

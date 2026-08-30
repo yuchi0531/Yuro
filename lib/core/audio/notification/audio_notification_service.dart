@@ -3,6 +3,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../models/audio_track_info.dart';
 import '../audio_player_handler.dart';
 
@@ -19,6 +20,10 @@ class AudioNotificationService {
 
   Future<void> init() async {
     try {
+      if (await Permission.notification.isDenied) {
+        await Permission.notification.request();
+      }
+
       _audioHandler = await AudioService.init(
         builder: () => AudioPlayerHandler(_player, _eventHub),
         config: const AudioServiceConfig(
