@@ -114,6 +114,13 @@ class AudioPlayerService implements IAudioPlayerService {
     await resume();
   }
 
+  // 播放速度
+  @override
+  Future<void> setSpeed(double speed) => _playbackController.setSpeed(speed);
+
+  @override
+  double get speed => _player.speed;
+
   // 状态访问
   @override
   AudioTrackInfo? get currentTrack => _stateManager.currentTrack;

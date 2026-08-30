@@ -26,6 +26,11 @@ class PlaybackController {
   Future<void> pause() => _player.pause();
   Future<void> stop() => _player.stop();
   Future<void> seek(Duration position, {int? index}) => _player.seek(position, index: index);
+
+  // 播放速度
+  Future<void> setSpeed(double speed) async {
+    await _player.setSpeed(speed);
+  }
   
   // 播放列表控制
   Future<void> next() async {

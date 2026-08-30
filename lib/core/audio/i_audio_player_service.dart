@@ -13,7 +13,11 @@ abstract class IAudioPlayerService {
 
   // 上下文管理
   Future<void> playWithContext(PlaybackContext context);
-  
+
+  // 播放速度
+  Future<void> setSpeed(double speed);
+  double get speed;
+
   // 状态访问
   AudioTrackInfo? get currentTrack;
   PlaybackContext? get currentContext;

@@ -20,6 +20,9 @@ class PlayerViewModel extends ChangeNotifier {
   Duration? _position;
   Duration? _duration;
   Subtitle? _currentSubtitle;
+  double _speed = 1.0;
+  Timer? _sleepTimer;
+  int? _sleepRemainingSeconds;
 
   final List<StreamSubscription> _subscriptions = [];
 
@@ -131,6 +134,10 @@ class PlayerViewModel extends ChangeNotifier {
   Duration? get position => _position;
   Duration? get duration => _duration;
   Subtitle? get currentSubtitle => _currentSubtitle;
+  double get speed => _speed;
+
+  bool get isSleepTimerActive => _sleepRemainingSeconds != null;
+  int? get sleepRemainingSeconds => _sleepRemainingSeconds;
 
   Future<void> playPause() async {
     if (_isPlaying) {
@@ -138,6 +145,10 @@ class PlayerViewModel extends ChangeNotifier {
     } else {
       _audioService.resume();
     }
+  }
+
+  Future<void> pause() async {
+    await _audioService.pause();
   }
 
   Future<void> seek(Duration position) async {
@@ -152,6 +163,47 @@ class PlayerViewModel extends ChangeNotifier {
     await _audioService.next();
   }
 
+  Future<void> setSpeed(double speed) async {
+    try {
+      await _audioService.setSpeed(speed);
+      _speed = speed;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('$_tag - 设置播放速度失败: $e');
+    }
+  }
+
+  void setSleepTimer(Duration duration) {
+    cancelSleepTimer();
+    _sleepRemainingSeconds = duration.inSeconds;
+    notifyListeners();
+    _sleepTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
+      if (_sleepRemainingSeconds == null || _sleepRemainingSeconds! <= 1) {
+        cancelSleepTimer();
+        await pause();
+        return;
+      }
+      _sleepRemainingSeconds = _sleepRemainingSeconds! - 1;
+      notifyListeners();
+    });
+  }
+
+  void cancelSleepTimer() {
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    _sleepRemainingSeconds = null;
+    notifyListeners();
+  }
+
+  void setSleepAtTrackEnd() {
+    final pos = _position ?? Duration.zero;
+    final dur = _duration ?? Duration.zero;
+    final remaining = dur - pos;
+    if (remaining.inSeconds > 0) {
+      setSleepTimer(remaining);
+    }
+  }
+
   Future<void> stop() async {
     await _audioService.stop();
     _position = Duration.zero;
@@ -160,6 +212,7 @@ class PlayerViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _sleepTimer?.cancel();
     for (var subscription in _subscriptions) {
       subscription.cancel();
     }

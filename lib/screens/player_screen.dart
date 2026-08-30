@@ -134,6 +134,87 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
   }
 
+  void _showSpeedDialog(BuildContext context) {
+    final viewModel = _viewModel;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('再生速度', style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+              for (final speed in const [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0])
+                ListTile(
+                  title: Text('${speed}x'),
+                  trailing: viewModel.speed == speed ? const Icon(Icons.check) : null,
+                  onTap: () {
+                    viewModel.setSpeed(speed);
+                    Navigator.of(context).pop();
+                  },
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showSleepTimerDialog(BuildContext context) {
+    final viewModel = _viewModel;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('スリープタイマー', style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+              ListTile(
+                title: const Text('オフ'),
+                leading: const Icon(Icons.stop),
+                onTap: () {
+                  viewModel.cancelSleepTimer();
+                  Navigator.of(context).pop();
+                },
+              ),
+              for (final minutes in const [15, 30, 60])
+                ListTile(
+                  title: Text('$minutes分'),
+                  leading: const Icon(Icons.timer_outlined),
+                  trailing: viewModel.sleepRemainingSeconds == minutes * 60 ? const Icon(Icons.check) : null,
+                  onTap: () {
+                    viewModel.setSleepTimer(Duration(minutes: minutes));
+                    Navigator.of(context).pop();
+                  },
+                ),
+              ListTile(
+                title: const Text('この曲の最後まで'),
+                leading: const Icon(Icons.music_note),
+                onTap: () {
+                  viewModel.setSleepAtTrackEnd();
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String _formatRemaining(int seconds) {
+    final m = seconds ~/ 60;
+    final s = seconds % 60;
+    return '$m:${s.toString().padLeft(2, '0')}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final lyricManager = GetIt.I<LyricOverlayManager>();
@@ -169,6 +250,32 @@ class _PlayerScreenState extends State<PlayerScreen> {
               lyricManager.isShowing ? Icons.lyrics : Icons.lyrics_outlined,
             ),
             onPressed: () => lyricManager.toggle(context),
+          ),
+          ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) {
+              final speed = _viewModel.speed;
+              return IconButton(
+                icon: Text('${speed.toStringAsFixed(1)}x', style: const TextStyle(fontSize: 14)),
+                tooltip: '再生速度',
+                onPressed: () => _showSpeedDialog(context),
+              );
+            },
+          ),
+          ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) {
+              return IconButton(
+                icon: Icon(
+                  _viewModel.isSleepTimerActive ? Icons.bedtime : Icons.bedtime_outlined,
+                  color: _viewModel.isSleepTimerActive ? Theme.of(context).colorScheme.primary : null,
+                ),
+                tooltip: _viewModel.isSleepTimerActive
+                    ? 'スリープタイマー: 残り${_formatRemaining(_viewModel.sleepRemainingSeconds ?? 0)}'
+                    : 'スリープタイマー',
+                onPressed: () => _showSleepTimerDialog(context),
+              );
+            },
           ),
           ListenableBuilder(
             listenable: wakeLockController,
