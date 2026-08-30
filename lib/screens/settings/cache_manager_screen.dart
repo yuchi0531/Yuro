@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:asmrapp/presentation/viewmodels/settings/cache_manager_viewmodel.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class CacheManagerScreen extends StatelessWidget {
   const CacheManagerScreen({super.key});
@@ -11,10 +12,11 @@ class CacheManagerScreen extends StatelessWidget {
       create: (_) => CacheManagerViewModel()..loadCacheSize(),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('キャッシュ管理'),
+          title: Text(AppLocalizations.of(context).cacheManager),
         ),
         body: Consumer<CacheManagerViewModel>(
           builder: (context, viewModel, _) {
+            final l10n = AppLocalizations.of(context);
             if (viewModel.isLoading) {
               return const Center(child: CircularProgressIndicator());
             }
@@ -32,50 +34,47 @@ class CacheManagerScreen extends StatelessWidget {
               children: [
                 // 音频缓存
                 ListTile(
-                  title: const Text('音声キャッシュ'),
+                  title: Text(l10n.audioCache),
                   subtitle: Text(viewModel.audioCacheSizeFormatted),
                   trailing: TextButton(
                     onPressed: viewModel.isLoading
                       ? null
                       : () => viewModel.clearAudioCache(),
-                    child: const Text('削除'),
+                    child: Text(l10n.delete),
                   ),
                 ),
                 const Divider(),
 
                 // 字幕缓存
                 ListTile(
-                  title: const Text('字幕キャッシュ'),
+                  title: Text(l10n.subtitleCache),
                   subtitle: Text(viewModel.subtitleCacheSizeFormatted),
                   trailing: TextButton(
                     onPressed: viewModel.isLoading
                       ? null
                       : () => viewModel.clearSubtitleCache(),
-                    child: const Text('削除'),
+                    child: Text(l10n.delete),
                   ),
                 ),
                 const Divider(),
 
                 // 总缓存大小
                 ListTile(
-                  title: const Text('合計キャッシュサイズ'),
+                  title: Text(l10n.totalCacheSize),
                   subtitle: Text(viewModel.totalCacheSizeFormatted),
                   trailing: TextButton(
                     onPressed: viewModel.isLoading
                       ? null
                       : () => viewModel.clearAllCache(),
-                    child: const Text('すべて削除'),
+                    child: Text(l10n.deleteAll),
                   ),
                 ),
                 const Divider(),
 
                 // 缓存说明
-                const ListTile(
-                  title: Text('キャッシュについて'),
-                  subtitle: Text(
-                    'キャッシュは最近再生した音声ファイルや字幕ファイルを保存し、再再生時の読み込みを高速化するために使用されます。'
-                    '期限切れや上限超過のキャッシュは自動的に削除されます。'
-                  ),
+                ListTile(
+                  title: Text(l10n.aboutCache),
+                  subtitle: Text(l10n.cacheDescription),
                 ),
               ],
             );

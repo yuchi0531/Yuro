@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class FilterPanel extends StatelessWidget {
   final bool expanded;
@@ -20,35 +21,36 @@ class FilterPanel extends StatelessWidget {
     required this.onSortDirectionChanged,
   });
 
-  String _getOrderFieldText(String field) {
+  String _getOrderFieldText(AppLocalizations l10n, String field) {
     switch (field) {
       case 'create_date':
-        return '収録日時';
+        return l10n.orderCreateDate;
       case 'release':
-        return '発売日';
+        return l10n.orderRelease;
       case 'dl_count':
-        return '売上';
+        return l10n.orderSales;
       case 'price':
-        return '価格';
+        return l10n.orderPrice;
       case 'rate_average_2dp':
-        return '評価';
+        return l10n.rating;
       case 'review_count':
-        return 'レビュー数';
+        return l10n.orderReviewCount;
       case 'id':
-        return 'RJ番号';
+        return l10n.orderId;
       case 'rating':
-        return '自分の評価';
+        return l10n.orderMyRating;
       case 'nsfw':
-        return '全年齢';
+        return l10n.orderAllAge;
       case 'random':
-        return 'ランダム';
+        return l10n.sortRandom;
       default:
-        return '並び替え';
+        return l10n.sort;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -81,7 +83,7 @@ class FilterPanel extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '字幕あり',
+                          l10n.subtitleOnly,
                           style: TextStyle(
                             color: hasSubtitle 
                                 ? Theme.of(context).colorScheme.primary 
@@ -109,23 +111,23 @@ class FilterPanel extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_getOrderFieldText(orderField)),
+                      Text(_getOrderFieldText(l10n, orderField)),
                       const SizedBox(width: 4),
                       const Icon(Icons.arrow_drop_down, size: 20),
                     ],
                   ),
                 ),
                 itemBuilder: (context) => [
-                  _buildOrderMenuItem('収録日時', 'create_date'),
-                  _buildOrderMenuItem('発売日', 'release'),
-                  _buildOrderMenuItem('売上', 'dl_count'),
-                  _buildOrderMenuItem('価格', 'price'),
-                  _buildOrderMenuItem('評価', 'rate_average_2dp'),
-                  _buildOrderMenuItem('レビュー数', 'review_count'),
-                  _buildOrderMenuItem('RJ番号', 'id'),
-                  _buildOrderMenuItem('自分の評価', 'rating'),
-                  _buildOrderMenuItem('全年齢', 'nsfw'),
-                  _buildOrderMenuItem('ランダム', 'random'),
+                  _buildOrderMenuItem(l10n.orderCreateDate, 'create_date'),
+                  _buildOrderMenuItem(l10n.orderRelease, 'release'),
+                  _buildOrderMenuItem(l10n.orderSales, 'dl_count'),
+                  _buildOrderMenuItem(l10n.orderPrice, 'price'),
+                  _buildOrderMenuItem(l10n.rating, 'rate_average_2dp'),
+                  _buildOrderMenuItem(l10n.orderReviewCount, 'review_count'),
+                  _buildOrderMenuItem(l10n.orderId, 'id'),
+                  _buildOrderMenuItem(l10n.orderMyRating, 'rating'),
+                  _buildOrderMenuItem(l10n.orderAllAge, 'nsfw'),
+                  _buildOrderMenuItem(l10n.sortRandom, 'random'),
                 ],
               ),
             ),
@@ -148,7 +150,7 @@ class FilterPanel extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(isDescending ? '降順' : '昇順'),
+                        Text(isDescending ? l10n.sortDesc : l10n.sortAsc),
                         const SizedBox(width: 4),
                         Icon(
                           isDescending ? Icons.arrow_downward : Icons.arrow_upward,

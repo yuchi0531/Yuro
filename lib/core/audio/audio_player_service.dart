@@ -45,6 +45,7 @@ class AudioPlayerService implements IAudioPlayerService {
   Future<void> _init() async {
     try {
       _player = AudioPlayer();
+
       _notificationService = AudioNotificationService(
         _player,
         _eventHub,
@@ -136,8 +137,7 @@ class AudioPlayerService implements IAudioPlayerService {
   Future<void> restorePlaybackState() async {
     try {
       AppLogger.debug('开始恢复播放状态');
-      final state = await _stateManager.loadState();
-      
+      final state = await _stateManager.loadState();      
       if (state == null) {
         AppLogger.debug('没有可恢复的播放状态');
         return;

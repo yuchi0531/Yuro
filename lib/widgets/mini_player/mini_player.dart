@@ -5,6 +5,7 @@ import 'mini_player_controls.dart';
 import 'mini_player_progress.dart';
 import 'package:get_it/get_it.dart';
 import 'mini_player_cover.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class MiniPlayer extends StatelessWidget {
   static const height = 58.0;
@@ -97,7 +98,7 @@ class MiniPlayer extends StatelessWidget {
                             child: Material(
                               color: Colors.transparent,
                               child: Text(
-                                viewModel.currentTrackInfo?.title ?? '再生していません',
+                                viewModel.currentTrackInfo?.title ?? AppLocalizations.of(context).notPlaying,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: Theme.of(context).textTheme.titleSmall,

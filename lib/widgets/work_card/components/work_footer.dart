@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:asmrapp/data/models/works/work.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class WorkFooter extends StatelessWidget {
   final Work work;
@@ -21,7 +22,7 @@ class WorkFooter extends StatelessWidget {
               ),
         ),
         Text(
-          '売上 ${work.dlCount ?? 0}',
+          AppLocalizations.of(context).salesLabel(work.dlCount ?? 0),
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 fontSize: 10,
               ),

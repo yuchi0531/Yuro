@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:asmrapp/core/platform/i_lyric_overlay_controller.dart';
 import 'package:asmrapp/core/subtitle/i_subtitle_service.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class LyricOverlayManager {
@@ -80,19 +81,20 @@ class LyricOverlayManager {
   }
 
   Future<bool> _showPermissionDialog(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     return await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('浮動歌詞をオン'),
-        content: const Text('歌詞を表示するには浮動ウィンドウ権限が必要です。権限を許可しますか？'),
+        title: Text(l10n.lyricOverlayOn),
+        content: Text(l10n.lyricOverlayPermission),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('キャンセル'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('OK'),
+            child: Text(l10n.ok),
           ),
         ],
       ),

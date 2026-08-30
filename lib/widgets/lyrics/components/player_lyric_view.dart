@@ -7,6 +7,7 @@ import 'package:asmrapp/core/subtitle/i_subtitle_service.dart';
 import 'package:asmrapp/core/audio/models/subtitle.dart';
 import 'lyric_line.dart';
 import 'package:asmrapp/presentation/viewmodels/player_viewmodel.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class PlayerLyricView extends StatefulWidget {
   final bool immediateScroll;
@@ -94,8 +95,8 @@ class _PlayerLyricViewState extends State<PlayerLyricView> {
         final subtitleList = _subtitleService.subtitleList;
 
         if (subtitleList == null || subtitleList.subtitles.isEmpty) {
-          return const Center(
-            child: Text('歌詞なし'),
+          return Center(
+            child: Text(AppLocalizations.of(context).noLyrics),
           );
         }
 

@@ -12,6 +12,7 @@ import 'package:asmrapp/presentation/viewmodels/popular_viewmodel.dart';
 import 'package:asmrapp/presentation/viewmodels/recommend_viewmodel.dart';
 import 'package:asmrapp/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:asmrapp/presentation/viewmodels/playlists_viewmodel.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 /// MainScreen 是应用的主界面，负责管理底部导航栏和对应的内容页面。
 /// 它采用了集中式的状态管理架构，所有子页面的 ViewModel 都在这里初始化和提供。
@@ -37,8 +38,6 @@ class _MainScreenState extends State<MainScreen> {
   late final PopularViewModel _popularViewModel;
   late final RecommendViewModel _recommendViewModel;
   late final PlaylistsViewModel _playlistsViewModel;
-
-  final _titles = const ['ホーム', 'おすすめ', '人気作品', 'お気に入り'];
 
   // 页面内容列表
   // 注意：这些页面不应该创建自己的 ViewModel 实例
@@ -111,9 +110,16 @@ class _MainScreenState extends State<MainScreen> {
                       : null;
 
           // 构建标题文本
+          final l10n = AppLocalizations.of(context);
+          final titles = [
+            l10n.home,
+            l10n.recommend,
+            l10n.popularWorksTitle,
+            l10n.favorites,
+          ];
           final title = totalCount != null
-              ? '${_titles[_currentIndex]} ($totalCount)'
-              : _titles[_currentIndex];
+              ? '${titles[_currentIndex]} ($totalCount)'
+              : titles[_currentIndex];
 
           return Scaffold(
             appBar: AppBar(
@@ -162,26 +168,26 @@ class _MainScreenState extends State<MainScreen> {
                   elevation: 0,
                   selectedIndex: _currentIndex,
                   onDestinationSelected: _onTabTapped,
-                  destinations: const [
+                  destinations: [
                     NavigationDestination(
-                      icon: Icon(Icons.home_outlined),
-                      selectedIcon: Icon(Icons.home),
-                      label: 'ホーム',
+                      icon: const Icon(Icons.home_outlined),
+                      selectedIcon: const Icon(Icons.home),
+                      label: l10n.home,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.recommend_outlined),
-                      selectedIcon: Icon(Icons.recommend),
-                      label: 'おすすめ',
+                      icon: const Icon(Icons.recommend_outlined),
+                      selectedIcon: const Icon(Icons.recommend),
+                      label: l10n.recommend,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.trending_up_outlined),
-                      selectedIcon: Icon(Icons.trending_up),
-                      label: '人気',
+                      icon: const Icon(Icons.trending_up_outlined),
+                      selectedIcon: const Icon(Icons.trending_up),
+                      label: l10n.popularNav,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.favorite_outline),
-                      selectedIcon: Icon(Icons.favorite),
-                      label: 'お気に入り',
+                      icon: const Icon(Icons.favorite_outline),
+                      selectedIcon: const Icon(Icons.favorite),
+                      label: l10n.favorites,
                     ),
                   ],
                 ),

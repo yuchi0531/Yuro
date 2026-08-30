@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class FilterWithKeyword extends StatelessWidget {
   final bool hasSubtitle;
@@ -57,7 +58,7 @@ class FilterWithKeyword extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '字幕あり',
+                          AppLocalizations.of(context).subtitleOnly,
                           style: TextStyle(
                             color: hasSubtitle 
                                 ? colorScheme.primary 

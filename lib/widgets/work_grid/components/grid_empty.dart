@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class GridEmpty extends StatelessWidget {
   final String? message;
@@ -27,7 +28,7 @@ class GridEmpty extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            message ?? 'コンテンツがありません',
+            message ?? AppLocalizations.of(context).noContent,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: Theme.of(context).colorScheme.outline,
                 ),

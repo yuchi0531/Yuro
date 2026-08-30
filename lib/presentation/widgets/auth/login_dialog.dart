@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:asmrapp/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:asmrapp/utils/logger.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class LoginDialog extends StatefulWidget {
   const LoginDialog({super.key});
@@ -41,16 +42,17 @@ class _LoginDialogState extends State<LoginDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: const Text('ログイン'),
+      title: Text(l10n.login),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
             controller: _nameController,
-            decoration: const InputDecoration(
-              labelText: 'ユーザー名',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.username,
+              border: const OutlineInputBorder(),
             ),
             textInputAction: TextInputAction.next,
           ),
@@ -58,7 +60,7 @@ class _LoginDialogState extends State<LoginDialog> {
           TextField(
             controller: _passwordController,
             decoration: InputDecoration(
-              labelText: 'パスワード',
+              labelText: l10n.password,
               border: const OutlineInputBorder(),
               suffixIcon: IconButton(
                 icon: Icon(
@@ -94,7 +96,7 @@ class _LoginDialogState extends State<LoginDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('キャンセル'),
+          child: Text(l10n.cancel),
         ),
         Consumer<AuthViewModel>(
           builder: (context, authVM, _) {
@@ -108,7 +110,7 @@ class _LoginDialogState extends State<LoginDialog> {
                         strokeWidth: 2,
                       ),
                     )
-                  : const Text('ログイン'),
+                  : Text(l10n.login),
             );
           },
         ),

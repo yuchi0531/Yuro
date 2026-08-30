@@ -1,5 +1,7 @@
 import 'package:asmrapp/data/models/mark_status.dart';
 import 'package:flutter/material.dart';
+import 'package:asmrapp/widgets/detail/mark_selection_dialog.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class WorkActionButtons extends StatelessWidget {
   final VoidCallback onRecommendationsTap;
@@ -25,6 +27,7 @@ class WorkActionButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
@@ -32,26 +35,30 @@ class WorkActionButtons extends StatelessWidget {
         children: [
           _ActionButton(
             icon: Icons.favorite_border,
-            label: 'お気に入り',
+            label: l10n.favorites,
             onTap: onFavoriteTap,
             loading: loadingFavorite,
           ),
           _ActionButton(
             icon: Icons.bookmark_border,
-            label: currentMarkStatus?.label ?? 'マーク',
+            label: currentMarkStatus != null
+                ? markStatusLabel(currentMarkStatus!, l10n)
+                : l10n.mark,
             onTap: onMarkTap,
             loading: loadingMark,
           ),
           _ActionButton(
             icon: Icons.star_border,
-            label: '評価',
+            label: l10n.rating,
             onTap: () {
               // TODO: 实现评分功能
             },
           ),
           _ActionButton(
             icon: Icons.recommend,
-            label: checkingRecommendations ? '確認中' : (hasRecommendations ? '関連作品' : '関連作品なし'),
+            label: checkingRecommendations
+                ? l10n.checking
+                : (hasRecommendations ? l10n.similarWorks : l10n.noSimilarWorks),
             onTap: hasRecommendations ? onRecommendationsTap : null,
             loading: checkingRecommendations,
           ),

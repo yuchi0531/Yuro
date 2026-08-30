@@ -9,6 +9,7 @@ import 'package:asmrapp/screens/detail_screen.dart';
 import 'package:asmrapp/widgets/lyrics/components/player_lyric_view.dart';
 import 'package:asmrapp/widgets/player/player_work_info.dart';
 import 'package:asmrapp/core/platform/wakelock_controller.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({super.key});
@@ -78,6 +79,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           : ListenableBuilder(
               listenable: _viewModel,
               builder: (context, _) {
+                final l10n = AppLocalizations.of(context);
                 return Column(
                   key: const ValueKey('cover'),
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -102,7 +104,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                             child: Material(
                               color: Colors.transparent,
                               child: Text(
-                                _viewModel.currentTrackInfo?.title ?? '再生していません',
+                                _viewModel.currentTrackInfo?.title ?? l10n.notPlaying,
                                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -139,13 +141,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
     showModalBottomSheet<void>(
       context: context,
       builder: (context) {
+        final l10n = AppLocalizations.of(context);
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('再生速度', style: TextStyle(fontWeight: FontWeight.bold)),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  l10n.playbackSpeed,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
               for (final speed in const [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0])
                 ListTile(
@@ -168,16 +174,20 @@ class _PlayerScreenState extends State<PlayerScreen> {
     showModalBottomSheet<void>(
       context: context,
       builder: (context) {
+        final l10n = AppLocalizations.of(context);
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('スリープタイマー', style: TextStyle(fontWeight: FontWeight.bold)),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  l10n.sleepTimer,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
               ListTile(
-                title: const Text('オフ'),
+                title: Text(l10n.sleepOff),
                 leading: const Icon(Icons.stop),
                 onTap: () {
                   viewModel.cancelSleepTimer();
@@ -186,7 +196,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               ),
               for (final minutes in const [15, 30, 60])
                 ListTile(
-                  title: Text('$minutes分'),
+                  title: Text(l10n.sleepMinutes(minutes)),
                   leading: const Icon(Icons.timer_outlined),
                   trailing: viewModel.sleepRemainingSeconds == minutes * 60 ? const Icon(Icons.check) : null,
                   onTap: () {
@@ -195,7 +205,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   },
                 ),
               ListTile(
-                title: const Text('この曲の最後まで'),
+                title: Text(l10n.sleepUntilTrackEnd),
                 leading: const Icon(Icons.music_note),
                 onTap: () {
                   viewModel.setSleepAtTrackEnd();
@@ -254,10 +264,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ListenableBuilder(
             listenable: _viewModel,
             builder: (context, _) {
+              final l10n = AppLocalizations.of(context);
               final speed = _viewModel.speed;
               return IconButton(
                 icon: Text('${speed.toStringAsFixed(1)}x', style: const TextStyle(fontSize: 14)),
-                tooltip: '再生速度',
+                tooltip: l10n.playbackSpeed,
                 onPressed: () => _showSpeedDialog(context),
               );
             },
@@ -265,14 +276,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ListenableBuilder(
             listenable: _viewModel,
             builder: (context, _) {
+              final l10n = AppLocalizations.of(context);
               return IconButton(
                 icon: Icon(
                   _viewModel.isSleepTimerActive ? Icons.bedtime : Icons.bedtime_outlined,
                   color: _viewModel.isSleepTimerActive ? Theme.of(context).colorScheme.primary : null,
                 ),
                 tooltip: _viewModel.isSleepTimerActive
-                    ? 'スリープタイマー: 残り${_formatRemaining(_viewModel.sleepRemainingSeconds ?? 0)}'
-                    : 'スリープタイマー',
+                    ? l10n.sleepTimerRemaining(_formatRemaining(_viewModel.sleepRemainingSeconds ?? 0))
+                    : l10n.sleepTimer,
                 onPressed: () => _showSleepTimerDialog(context),
               );
             },
@@ -280,13 +292,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ListenableBuilder(
             listenable: wakeLockController,
             builder: (context, _) {
+              final l10n = AppLocalizations.of(context);
               return IconButton(
                 icon: Icon(
                   wakeLockController.enabled 
                     ? Icons.lightbulb
                     : Icons.lightbulb_outline,
                 ),
-                tooltip: wakeLockController.enabled ? '画面常時点灯をオフ' : '画面常時点灯をオン',
+                tooltip: wakeLockController.enabled ? l10n.wakeLockOff : l10n.wakeLockOn,
                 onPressed: () => wakeLockController.toggle(),
               );
             },

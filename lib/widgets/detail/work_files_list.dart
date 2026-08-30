@@ -3,6 +3,7 @@ import 'package:asmrapp/data/models/files/files.dart';
 import 'package:asmrapp/data/models/files/child.dart';
 import 'package:asmrapp/widgets/detail/work_folder_item.dart';
 import 'package:asmrapp/widgets/detail/work_file_item.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class WorkFilesList extends StatelessWidget {
   final Files files;
@@ -27,7 +28,7 @@ class WorkFilesList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'ファイル一覧',
+              AppLocalizations.of(context).fileList,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),

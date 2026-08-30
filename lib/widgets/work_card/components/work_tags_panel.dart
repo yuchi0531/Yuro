@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:asmrapp/data/models/works/work.dart';
 import 'package:asmrapp/data/models/works/tag.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class WorkTagsPanel extends StatelessWidget {
   final Work work;
@@ -61,7 +62,7 @@ class WorkTagsPanel extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
-              '字幕',
+              AppLocalizations.of(context).subtitle,
               style: TextStyle(
                 fontSize: 10,
                 color: Colors.blue[700],

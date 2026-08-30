@@ -3,6 +3,7 @@ import 'package:asmrapp/data/models/works/work.dart';
 import 'package:asmrapp/widgets/common/tag_chip.dart';
 import 'package:asmrapp/widgets/detail/work_stats_info.dart';
 import 'package:asmrapp/utils/logger.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class WorkInfoHeader extends StatelessWidget {
   final Work work;
@@ -56,7 +57,7 @@ class WorkInfoHeader extends StatelessWidget {
             ),
             if (work.hasSubtitle == true)
               TagChip(
-                text: '字幕',
+                text: AppLocalizations.of(context).subtitle,
                 backgroundColor: Colors.blue.withValues(alpha: 0.2),
                 textColor: Colors.blue[700],
               ),

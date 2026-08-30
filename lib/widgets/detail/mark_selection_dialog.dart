@@ -1,5 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:asmrapp/data/models/mark_status.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
+
+/// MarkStatus → ローカライズ済みラベル
+String markStatusLabel(MarkStatus status, AppLocalizations l10n) {
+  switch (status) {
+    case MarkStatus.wantToListen:
+      return l10n.markWantToListen;
+    case MarkStatus.listening:
+      return l10n.markListening;
+    case MarkStatus.listened:
+      return l10n.markListened;
+    case MarkStatus.relistening:
+      return l10n.markRelistening;
+    case MarkStatus.onHold:
+      return l10n.markOnHold;
+  }
+}
 
 class MarkSelectionDialog extends StatelessWidget {
   final MarkStatus? currentStatus;
@@ -20,7 +37,7 @@ class MarkSelectionDialog extends StatelessWidget {
     return AlertDialog(
       backgroundColor: colorScheme.surfaceContainerHigh,
       title: Text(
-        'マーク状態',
+        AppLocalizations.of(context).markStatus,
         style: TextStyle(color: colorScheme.onSurface),
       ),
       content: RadioGroup<MarkStatus>(
@@ -49,7 +66,7 @@ class MarkSelectionDialog extends StatelessWidget {
                 }),
               ),
               title: Text(
-                status.label,
+                markStatusLabel(status, AppLocalizations.of(context)),
                 style: TextStyle(
                   color: loading
                       ? colorScheme.onSurface.withValues(alpha: 0.38)

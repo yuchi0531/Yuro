@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:marquee/marquee.dart';
 import 'package:asmrapp/core/audio/models/playback_context.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class PlayerWorkInfo extends StatelessWidget {
   final PlaybackContext? context;
@@ -21,7 +22,7 @@ class PlayerWorkInfo extends StatelessWidget {
           SizedBox(
             height: Theme.of(context).textTheme.titleMedium!.fontSize! * 1.5,
             child: Marquee(
-              text: this.context?.work.title ?? '不明な作品',
+              text: this.context?.work.title ?? AppLocalizations.of(context).unknownWork,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -43,7 +44,7 @@ class PlayerWorkInfo extends StatelessWidget {
                     ?.map((va) => va['name'] as String?)
                     .where((name) => name != null)
                     .join('、') ?? 
-                '不明な声優',
+                AppLocalizations.of(context).unknownVa,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
