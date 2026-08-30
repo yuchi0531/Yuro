@@ -17,6 +17,8 @@ class AudioPlayerHandler extends BaseAudioHandler {
           MediaControl.skipToPrevious,
           event.state.playing ? MediaControl.pause : MediaControl.play,
           MediaControl.skipToNext,
+          MediaControl.rewind,
+          MediaControl.fastForward,
         ],
         systemActions: const {
           MediaAction.seek,
@@ -57,6 +59,29 @@ class AudioPlayerHandler extends BaseAudioHandler {
   Future<void> seek(Duration position) async {
     AppLogger.debug('AudioHandler: 跳转命令 position=$position');
     await _player.seek(position);
+  }
+
+  @override
+  Future<void> rewind() async {
+    AppLogger.debug('AudioHandler: 后退15秒');
+    final position = _player.position;
+    var newPosition = position - const Duration(seconds: 15);
+    if (newPosition < Duration.zero) {
+      newPosition = Duration.zero;
+    }
+    await _player.seek(newPosition);
+  }
+
+  @override
+  Future<void> fastForward() async {
+    AppLogger.debug('AudioHandler: 前进15秒');
+    final position = _player.position;
+    var newPosition = position + const Duration(seconds: 15);
+    final duration = _player.duration;
+    if (duration != null && newPosition > duration) {
+      newPosition = duration;
+    }
+    await _player.seek(newPosition);
   }
 
   @override
