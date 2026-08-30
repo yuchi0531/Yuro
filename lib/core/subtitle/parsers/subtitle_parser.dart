@@ -14,7 +14,7 @@ abstract class BaseSubtitleParser implements SubtitleParser {
   @override
   SubtitleList parse(String content) {
     if (!canParse(content)) {
-      throw FormatException('サポートされていない字幕形式です');
+      throw const FormatException('サポートされていない字幕形式です');
     }
     return doParse(content);
   }

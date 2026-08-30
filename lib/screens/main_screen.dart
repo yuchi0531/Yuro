@@ -112,7 +112,7 @@ class _MainScreenState extends State<MainScreen> {
 
           // 构建标题文本
           final title = totalCount != null
-              ? '${_titles[_currentIndex]} (${totalCount})'
+              ? '${_titles[_currentIndex]} ($totalCount)'
               : _titles[_currentIndex];
 
           return Scaffold(

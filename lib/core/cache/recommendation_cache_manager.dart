@@ -1,4 +1,3 @@
-import 'dart:collection';
 import 'package:asmrapp/data/services/api_service.dart';
 import 'package:asmrapp/utils/logger.dart';
 
@@ -8,8 +7,8 @@ class RecommendationCacheManager {
   factory RecommendationCacheManager() => _instance;
   RecommendationCacheManager._internal();
 
-  // 使用 LinkedHashMap 便于按访问顺序管理缓存
-  final _cache = LinkedHashMap<String, _CacheItem>();
+  // 使用 LinkedHashMap(默认 Map 字面量)便于按访问顺序管理缓存
+  final _cache = <String, _CacheItem>{};
   
   // 缓存配置
   static const int _maxCacheSize = 1000; // 最大缓存条目数
