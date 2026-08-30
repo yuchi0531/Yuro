@@ -12,7 +12,9 @@ import 'package:asmrapp/core/audio/models/playback_context.dart';
 import 'package:asmrapp/widgets/detail/playlist_selection_dialog.dart';
 import 'package:asmrapp/data/models/mark_status.dart';
 import 'package:asmrapp/widgets/detail/mark_selection_dialog.dart';
+import 'package:asmrapp/core/audio/cache/audio_cache_manager.dart';
 import 'package:dio/dio.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class DetailViewModel extends ChangeNotifier {
   late final ApiService _apiService;
@@ -44,6 +46,15 @@ class DetailViewModel extends ChangeNotifier {
 
   // 添加取消标记
   final _cancelToken = CancelToken();
+
+  // ダウンロード関連の状態
+  bool _isDownloading = false;
+  int _downloadedCount = 0;
+  int _totalCount = 0;
+  bool get isDownloading => _isDownloading;
+  double get downloadProgress => _totalCount == 0 ? 0 : _downloadedCount / _totalCount;
+  int get downloadedCount => _downloadedCount;
+  int get totalCount => _totalCount;
 
   DetailViewModel({
     required this.work,
@@ -145,6 +156,53 @@ class DetailViewModel extends ChangeNotifier {
     }
   }
 
+  /// 作品内の全音声ファイルを事前にダウンロード（キャッシュ）する
+  Future<void> downloadWorkFiles() async {
+    final files = _files;
+    if (files == null || files.children == null) return;
+    if (_isDownloading) return;
+
+    final urls = _collectAudioUrls(files.children!);
+    if (urls.isEmpty) return;
+
+    _isDownloading = true;
+    _downloadedCount = 0;
+    _totalCount = urls.length;
+    notifyListeners();
+
+    try {
+      await AudioCacheManager.prefetchFiles(
+        urls,
+        onProgress: (d, t) {
+          _downloadedCount = d;
+          _totalCount = t;
+          notifyListeners();
+        },
+      );
+    } finally {
+      if (!_disposed) {
+        _isDownloading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  /// ファイルツリーから音声ファイルのダウンロード URL を再帰的に収集する
+  static List<String> _collectAudioUrls(List<Child> children) {
+    final urls = <String>[];
+    for (final child in children) {
+      if (child.type == 'folder') {
+        if (child.children != null) {
+          urls.addAll(_collectAudioUrls(child.children!));
+        }
+      } else if (child.type?.toLowerCase() == 'audio' &&
+          child.mediaDownloadUrl != null) {
+        urls.add(child.mediaDownloadUrl!);
+      }
+    }
+    return urls;
+  }
+
   /// 加载收藏夹列表
   Future<void> loadPlaylists({int page = 1}) async {
     if (_loadingPlaylists) return;
@@ -195,7 +253,11 @@ class DetailViewModel extends ChangeNotifier {
             } catch (e) {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('操作に失敗しました: $e')),
+                  SnackBar(
+                    content: Text(
+                      AppLocalizations.of(context).operationFailed('$e'),
+                    ),
+                  ),
                 );
               }
             }
@@ -272,7 +334,11 @@ class DetailViewModel extends ChangeNotifier {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('${status.label}にマークしました'),
+                  content: Text(
+                    AppLocalizations.of(context).marked(
+                      markStatusLabel(status, AppLocalizations.of(context)),
+                    ),
+                  ),
                   duration: const Duration(seconds: 2),
                   behavior: SnackBarBehavior.floating,
                 ),
@@ -281,7 +347,11 @@ class DetailViewModel extends ChangeNotifier {
           } catch (e) {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('マークに失敗しました: $e')),
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(context).markFailed('$e'),
+                  ),
+                ),
               );
             }
           }

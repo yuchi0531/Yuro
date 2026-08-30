@@ -36,6 +36,48 @@ class AudioCacheManager {
     }
   }
 
+  /// 音声ファイルを事前にダウンロード（キャッシュ）する
+  /// 既存の createAudioSource と同じキャッシュ機構を利用し、個別の失敗は無視して続行する。
+  /// [onProgress] は (downloaded, total) を引数に呼ばれる。
+  static Future<void> prefetchFiles(
+    List<String> urls, {
+    void Function(int downloaded, int total)? onProgress,
+  }) async {
+    for (var i = 0; i < urls.length; i++) {
+      final url = urls[i];
+      try {
+        await _prefetchUrl(url);
+      } catch (e) {
+        // 個別失敗は無視して続行
+        AppLogger.error('音声ファイルの事前キャッシュに失敗: $url', e);
+      }
+      onProgress?.call(i + 1, urls.length);
+    }
+  }
+
+  /// 単一の URL をダウンロードしてキャッシュする。
+  /// すでにキャッシュが有効な場合は何もしない。
+  static Future<void> _prefetchUrl(String url) async {
+    final cacheFile = await _getCacheFile(url);
+    final fileName = _generateFileName(url);
+
+    if (await _isCacheValid(cacheFile, fileName)) {
+      AppLogger.debug('[$fileName] 事前キャッシュ: キャッシュ済みのためスキップ');
+      return;
+    }
+
+    // request() を呼ぶことでダウンロードが開始される。
+    // ストリームを読み切ることでダウンロード完了まで待つ。
+    // ignore: experimental_member_use
+    final source = LockCachingAudioSource(
+      Uri.parse(url),
+      cacheFile: cacheFile,
+    );
+    // ignore: experimental_member_use
+    final response = await source.request();
+    await response.stream.drain<void>();
+  }
+
   /// 清理过期和超量的缓存
   static Future<void> cleanCache() async {
     try {
