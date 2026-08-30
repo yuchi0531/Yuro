@@ -3,6 +3,7 @@ import 'package:asmrapp/data/models/works/work.dart';
 import 'package:asmrapp/widgets/work_grid.dart';
 import 'package:asmrapp/presentation/layouts/work_layout_strategy.dart';
 import 'package:asmrapp/screens/detail_screen.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class WorkGridView extends StatelessWidget {
   final List<Work> works;
@@ -46,7 +47,7 @@ class WorkGridView extends StatelessWidget {
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: onRetry,
-                child: const Text('再試行'),
+                child: Text(AppLocalizations.of(context).retry),
               ),
             ],
           ],
@@ -69,29 +70,44 @@ class WorkGridView extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return CustomScrollView(
-      controller: scrollController,
-      slivers: [
-        SliverPadding(
-          padding: layoutStrategy.getPadding(context),
-          sliver: WorkGrid(
-            works: works,
-            layoutStrategy: layoutStrategy,
-            onWorkTap: (work) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => DetailScreen(work: work),
-                ),
-              );
-            },
-          ),
-        ),
-        if (bottomWidget != null)
-          SliverToBoxAdapter(
-            child: bottomWidget!,
-          ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final columns = width > 1000
+            ? 6
+            : width > 800
+                ? 5
+                : width > 600
+                    ? 4
+                    : width > 400
+                        ? 3
+                        : 2;
+        return CustomScrollView(
+          controller: scrollController,
+          slivers: [
+            SliverPadding(
+              padding: layoutStrategy.getPadding(context),
+              sliver: WorkGrid(
+                works: works,
+                layoutStrategy: layoutStrategy,
+                columns: columns,
+                onWorkTap: (work) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => DetailScreen(work: work),
+                    ),
+                  );
+                },
+              ),
+            ),
+            if (bottomWidget != null)
+              SliverToBoxAdapter(
+                child: bottomWidget!,
+              ),
+          ],
+        );
+      },
     );
   }
 }

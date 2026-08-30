@@ -7,38 +7,36 @@ class WorkRow extends StatelessWidget {
   final void Function(Work work)? onWorkTap;
   final double spacing;
 
+  /// 1行のスロット数。works より大きい場合は空スロットで行の幅を揃える。
+  final int slots;
+
   const WorkRow({
     super.key,
     required this.works,
     this.onWorkTap,
     this.spacing = 8.0,
+    this.slots = 2,
   });
 
   @override
   Widget build(BuildContext context) {
+    final slotCount = slots < works.length ? works.length : slots;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 第一个卡片
-          Expanded(
-            child: works.isNotEmpty 
-                ? WorkCard(
-                    work: works[0],
-                    onTap: onWorkTap != null ? () => onWorkTap!(works[0]) : null,
-                  )
-                : const SizedBox.shrink(),
-          ),
-          SizedBox(width: spacing),
-          // 第二个卡片或占位符
-          Expanded(
-            child: works.length > 1
-                ? WorkCard(
-                    work: works[1],
-                    onTap: onWorkTap != null ? () => onWorkTap!(works[1]) : null,
-                  )
-                : const SizedBox.shrink(), // 空占位符，保持两列布局
-          ),
+          for (var i = 0; i < slotCount; i++) ...[
+            if (i > 0) SizedBox(width: spacing),
+            Expanded(
+              child: i < works.length
+                  ? WorkCard(
+                      work: works[i],
+                      onTap:
+                          onWorkTap != null ? () => onWorkTap!(works[i]) : null,
+                    )
+                  : const SizedBox.shrink(), // 空スロットで行のセル幅を揃える
+            ),
+          ],
         ],
       ),
     );

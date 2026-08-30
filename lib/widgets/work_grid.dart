@@ -8,16 +8,20 @@ class WorkGrid extends StatelessWidget {
   final void Function(Work work)? onWorkTap;
   final WorkLayoutStrategy layoutStrategy;
 
+  /// 1行の列数。null の場合は layoutStrategy から取得する。
+  final int? columns;
+
   const WorkGrid({
     super.key,
     required this.works,
     this.onWorkTap,
     this.layoutStrategy = const WorkLayoutStrategy(),
+    this.columns,
   });
 
   @override
   Widget build(BuildContext context) {
-    final columnsCount = layoutStrategy.getColumnsCount(context);
+    final columnsCount = columns ?? layoutStrategy.getColumnsCount(context);
     final rows = layoutStrategy.groupWorksIntoRows(works, columnsCount);
     final rowSpacing = layoutStrategy.getRowSpacing(context);
     final columnSpacing = layoutStrategy.getColumnSpacing(context);
@@ -33,6 +37,7 @@ class WorkGrid extends StatelessWidget {
               works: rows[index],
               onWorkTap: onWorkTap,
               spacing: columnSpacing,
+              slots: columnsCount,
             ),
           );
         },
