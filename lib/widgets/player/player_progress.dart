@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:asmrapp/presentation/viewmodels/player_viewmodel.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class PlayerProgress extends StatelessWidget {
   const PlayerProgress({super.key});
@@ -66,6 +67,48 @@ class PlayerProgress extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       ),
+                    ),
+                  ],
+                ),
+              ),
+              // ABリピートコントロール
+              Align(
+                alignment: Alignment.center,
+                child: PopupMenuButton<String>(
+                  tooltip: AppLocalizations.of(context).abRepeat,
+                  icon: Icon(
+                    viewModel.isRepeatActive ? Icons.repeat_on : Icons.repeat,
+                    size: 20,
+                    color: viewModel.isRepeatActive
+                        ? Theme.of(context).colorScheme.primary
+                        : viewModel.repeatStart != null
+                            ? Theme.of(context).colorScheme.outline
+                            : null,
+                  ),
+                  onSelected: (value) {
+                    switch (value) {
+                      case 'A':
+                        viewModel.setRepeatPointA();
+                      case 'B':
+                        viewModel.setRepeatPointB();
+                      case 'clear':
+                        viewModel.clearRepeat();
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem<String>(
+                      value: 'A',
+                      child: Text(AppLocalizations.of(context).setPointA),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'B',
+                      enabled: viewModel.repeatStart != null,
+                      child: Text(AppLocalizations.of(context).setPointB),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'clear',
+                      enabled: viewModel.isRepeatActive,
+                      child: Text(AppLocalizations.of(context).clearRepeat),
                     ),
                   ],
                 ),
