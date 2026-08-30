@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 import 'package:asmrapp/common/constants/strings.dart';
 import 'package:asmrapp/presentation/viewmodels/auth_viewmodel.dart';
 import 'core/di/service_locator.dart';
@@ -36,12 +37,31 @@ class MyApp extends StatelessWidget {
         builder: (context, themeController, child) {
           return DynamicColorBuilder(
             builder: (lightDynamic, darkDynamic) {
+              final useDynamic = themeController.useDynamicColor;
+              ColorScheme lightScheme;
+              ColorScheme darkScheme;
+              if (useDynamic && lightDynamic != null && darkDynamic != null) {
+                // Dynamic Color 利用可能時は壁紙ベースのスキーム
+                lightScheme = lightDynamic;
+                darkScheme = darkDynamic;
+              } else {
+                // 固定または手動シードカラー
+                lightScheme = ColorScheme.fromSeed(
+                  seedColor: themeController.seedColor,
+                  brightness: Brightness.light,
+                );
+                darkScheme = ColorScheme.fromSeed(
+                  seedColor: themeController.seedColor,
+                  brightness: Brightness.dark,
+                );
+              }
               return MaterialApp(
                 title: Strings.appName,
-                // Dynamic Color 利用可能時は壁紙ベースのスキーム、
-                // 利用不可時は null → AppColors 固定スキームにフォールバック
-                theme: AppTheme.light(lightDynamic),
-                darkTheme: AppTheme.dark(darkDynamic),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                locale: const Locale('ja'),
+                theme: AppTheme.light(lightScheme),
+                darkTheme: AppTheme.dark(darkScheme),
                 themeMode: themeController.themeMode,
                 home: const MainScreen(),
                 routes: {
