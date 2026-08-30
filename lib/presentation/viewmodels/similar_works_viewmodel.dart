@@ -5,6 +5,7 @@ import 'package:asmrapp/data/services/api_service.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:asmrapp/core/filter/blocklist_repository.dart';
 
 class SimilarWorksViewModel extends ChangeNotifier {
   static const _subtitleFilterKey = 'subtitle_filter'; // 与其他 ViewModel 使用相同的 key
@@ -92,7 +93,7 @@ class SimilarWorksViewModel extends ChangeNotifier {
         page: page,
         hasSubtitle: _hasSubtitle, // 添加字幕筛选参数
       );
-      _works = response.works;
+      _works = await GetIt.I<BlocklistRepository>().filterWorks(response.works);
       _pagination = response.pagination;
       _currentPage = page;
       AppLogger.info('第$page页相关推荐加载成功: ${response.works.length}个作品');

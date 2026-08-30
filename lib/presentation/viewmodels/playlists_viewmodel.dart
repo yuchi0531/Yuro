@@ -5,6 +5,20 @@ import 'package:asmrapp/data/models/my_lists/my_playlists/pagination.dart';
 import 'package:asmrapp/data/services/api_service.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:get_it/get_it.dart';
+import 'package:asmrapp/core/filter/blocklist_repository.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
+
+/// プレイリストの表示名（システムプレイリストはロケール依存）
+String playlistDisplayName(String? name, AppLocalizations l10n) {
+  switch (name) {
+    case '__SYS_PLAYLIST_MARKED':
+      return l10n.markedWorks;
+    case '__SYS_PLAYLIST_LIKED':
+      return l10n.likedWorks;
+    default:
+      return name ?? '';
+  }
+}
 
 class PlaylistsViewModel extends ChangeNotifier {
   final ApiService _apiService = GetIt.I<ApiService>();
@@ -110,7 +124,7 @@ class PlaylistsViewModel extends ChangeNotifier {
         page: page,
       );
       
-      _playlistWorks = response.works;
+      _playlistWorks = await GetIt.I<BlocklistRepository>().filterWorks(response.works);
       _worksPagination = response.pagination as Pagination?;
       _worksCurrentPage = page;
       AppLogger.info('第$page页播放列表作品加载成功: ${response.works.length}个作品');
@@ -126,15 +140,62 @@ class PlaylistsViewModel extends ChangeNotifier {
   /// 刷新播放列表作品
   Future<void> refreshWorks() => loadPlaylistWorks(page: 1);
 
-  /// 获取播放列表显示名称
-  String getDisplayName(String? name) {
-    switch (name) {
-      case '__SYS_PLAYLIST_MARKED':
-        return 'マークした作品';
-      case '__SYS_PLAYLIST_LIKED':
-        return 'いいねした作品';
-      default:
-        return name ?? '';
+  /// 创建播放列表
+  /// 成功时返回 true，失败时返回 false（错误信息存入 [error]）
+  Future<bool> createPlaylist(String name) async {
+    try {
+      await _apiService.createPlaylist(name);
+      AppLogger.info('创建播放列表成功: $name');
+      await loadPlaylists(page: 1);
+      return true;
+    } catch (e) {
+      AppLogger.error('创建播放列表失败', e);
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// 删除播放列表
+  /// 成功时返回 true，失败时返回 false（错误信息存入 [error]）
+  Future<bool> deletePlaylist(Playlist playlist) async {
+    try {
+      await _apiService.deletePlaylist(playlist.id!);
+      AppLogger.info('删除播放列表成功: ${playlist.name}');
+      if (_selectedPlaylist?.id == playlist.id) {
+        clearSelectedPlaylist();
+      }
+      await loadPlaylists(page: 1);
+      return true;
+    } catch (e) {
+      AppLogger.error('删除播放列表失败', e);
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// 重命名播放列表
+  /// 成功时返回 true，失败时返回 false（错误信息存入 [error]）
+  Future<bool> renamePlaylist(Playlist playlist, String newName) async {
+    try {
+      await _apiService.editPlaylistMetadata(
+        playlist.id!,
+        name: newName,
+        description: playlist.description ?? '',
+        privacy: playlist.privacy ?? 0,
+      );
+      AppLogger.info('重命名播放列表成功: ${playlist.name} → $newName');
+      if (_selectedPlaylist?.id == playlist.id) {
+        _selectedPlaylist = playlist.copyWith(name: newName);
+      }
+      await loadPlaylists(page: 1);
+      return true;
+    } catch (e) {
+      AppLogger.error('重命名播放列表失败', e);
+      _error = e.toString();
+      notifyListeners();
+      return false;
     }
   }
 

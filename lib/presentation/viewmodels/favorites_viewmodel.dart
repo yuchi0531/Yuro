@@ -4,6 +4,7 @@ import 'package:asmrapp/data/models/works/pagination.dart';
 import 'package:asmrapp/data/services/api_service.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:get_it/get_it.dart';
+import 'package:asmrapp/core/filter/blocklist_repository.dart';
 
 class FavoritesViewModel extends ChangeNotifier {
   final ApiService _apiService;
@@ -35,7 +36,7 @@ class FavoritesViewModel extends ChangeNotifier {
 
     try {
       final response = await _apiService.getFavorites(page: page);
-      _works = response.works;
+      _works = await GetIt.I<BlocklistRepository>().filterWorks(response.works);
       _pagination = response.pagination;
       _currentPage = page;
       AppLogger.info('第$page页收藏列表加载成功: ${response.works.length}个作品');

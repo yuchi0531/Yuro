@@ -5,6 +5,7 @@ import 'package:asmrapp/data/models/works/pagination.dart';
 import 'package:asmrapp/data/services/api_service.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:get_it/get_it.dart';
+import 'package:asmrapp/core/filter/blocklist_repository.dart';
 
 class PlaylistWorksViewModel extends ChangeNotifier {
   final ApiService _apiService = GetIt.I<ApiService>();
@@ -40,7 +41,7 @@ class PlaylistWorksViewModel extends ChangeNotifier {
         page: page,
       );
       
-      _works = response.works;
+      _works = await GetIt.I<BlocklistRepository>().filterWorks(response.works);
       _pagination = response.pagination;
       _currentPage = page;
       AppLogger.info('第$page页播放列表作品加载成功: ${response.works.length}个作品');

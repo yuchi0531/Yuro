@@ -6,6 +6,7 @@ import 'package:asmrapp/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:asmrapp/core/filter/blocklist_repository.dart';
 
 class RecommendViewModel extends ChangeNotifier {
   static const _subtitleFilterKey = 'subtitle_filter'; // 与 PopularViewModel 使用相同的 key 实现全局共享
@@ -103,7 +104,7 @@ class RecommendViewModel extends ChangeNotifier {
         page: page,
         hasSubtitle: _hasSubtitle, // 添加字幕筛选参数
       );
-      _works = response.works;
+      _works = await GetIt.I<BlocklistRepository>().filterWorks(response.works);
       _pagination = response.pagination;
       _currentPage = page;
       AppLogger.info('第$page页推荐列表加载成功: ${response.works.length}个作品');
