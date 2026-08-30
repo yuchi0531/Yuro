@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:get_it/get_it.dart';
 import 'package:asmrapp/presentation/viewmodels/search_viewmodel.dart';
 import 'package:asmrapp/widgets/work_grid_view.dart';
 import 'package:asmrapp/presentation/layouts/work_layout_strategy.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:asmrapp/widgets/pagination_controls.dart';
+import 'package:asmrapp/core/history/search_history_repository.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class SearchScreen extends StatelessWidget {
   final String? initialKeyword;
@@ -39,18 +42,48 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
   late final TextEditingController _searchController;
   final _layoutStrategy = const WorkLayoutStrategy();
   final _scrollController = ScrollController();
+  final _historyRepository = GetIt.I<SearchHistoryRepository>();
+  List<String> _searchHistory = [];
 
   @override
   void initState() {
     super.initState();
     _searchController = TextEditingController(text: widget.initialKeyword);
-    
+
+    // 検索履歴を読み込む
+    _loadSearchHistory();
+
     // 如果有初始关键词，自动执行搜索
     if (widget.initialKeyword?.isNotEmpty == true) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _onSearch();
       });
     }
+  }
+
+  Future<void> _loadSearchHistory() async {
+    final history = await _historyRepository.load();
+    if (mounted) {
+      setState(() => _searchHistory = history);
+    }
+  }
+
+  void _deleteHistoryItem(String keyword) async {
+    await _historyRepository.remove(keyword);
+    await _loadSearchHistory();
+  }
+
+  void _clearSearchHistory() async {
+    await _historyRepository.clear();
+    await _loadSearchHistory();
+  }
+
+  void _searchFromHistory(String keyword) {
+    _searchController.text = keyword;
+    // プログラム的なテキスト変更では onChanged が発火しないため、
+    // 履歴セクションを即座に非表示にするために再構築する
+    setState(() {});
+    _onSearch();
   }
 
   @override
@@ -80,31 +113,33 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
     }
   }
 
-  String _getOrderText(String order, String sort) {
+  String _getOrderText(BuildContext context, String order, String sort) {
+    final l10n = AppLocalizations.of(context);
     switch (order) {
       case 'create_date':
-        return sort == 'desc' ? '最新収録' : '最も古い収録';
+        return sort == 'desc' ? l10n.sortNewest : l10n.sortOldest;
       case 'release':
-        return sort == 'desc' ? '発売日（新しい順）' : '発売日（古い順）';
+        return sort == 'desc' ? l10n.sortReleaseDesc : l10n.sortReleaseAsc;
       case 'dl_count':
-        return sort == 'desc' ? '売上（多い順）' : '売上（少ない順）';
+        return sort == 'desc' ? l10n.sortSalesDesc : l10n.sortSalesAsc;
       case 'price':
-        return sort == 'desc' ? '価格（高い順）' : '価格（安い順）';
+        return sort == 'desc' ? l10n.sortPriceDesc : l10n.sortPriceAsc;
       case 'rate_average_2dp':
-        return '評価（高い順）';
+        return l10n.sortRatingDesc;
       case 'review_count':
-        return 'レビュー数（多い順）';
+        return l10n.sortReviewCountDesc;
       case 'id':
-        return sort == 'desc' ? 'RJ番号（降順）' : 'RJ番号（昇順）';
+        return sort == 'desc' ? l10n.sortIdDesc : l10n.sortIdAsc;
       case 'random':
-        return 'ランダム';
+        return l10n.sortRandom;
       default:
-        return '並び替え';
+        return l10n.sort;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: Column(
         children: [
@@ -121,7 +156,7 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      hintText: '検索...',
+                      hintText: l10n.searchHint,
                       filled: true,
                       fillColor: Theme.of(context)
                           .colorScheme
@@ -151,6 +186,42 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
                   ),
                 ),
                 const SizedBox(height: 8),
+                // 検索履歴（TextField が空のときのみ表示）
+                if (_searchController.text.isEmpty && _searchHistory.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(l10n.searchHistory),
+                            const Spacer(),
+                            TextButton(
+                              onPressed: _clearSearchHistory,
+                              child: Text(l10n.clear),
+                            ),
+                          ],
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: _searchHistory
+                              .map(
+                                (keyword) => InputChip(
+                                  label: Text(keyword),
+                                  onPressed: () =>
+                                      _searchFromHistory(keyword),
+                                  onDeleted: () =>
+                                      _deleteHistoryItem(keyword),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(
@@ -158,7 +229,7 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
                       // 字幕选项
                       Consumer<SearchViewModel>(
                         builder: (context, viewModel, _) => FilterChip(
-                          label: const Text('字幕'),
+                          label: Text(l10n.subtitle),
                           selected: viewModel.hasSubtitle,
                           onSelected: (_) => viewModel.toggleSubtitle(),
                           showCheckmark: true,
@@ -171,55 +242,55 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
                             PopupMenuButton<(String, String)>(
                           child: Chip(
                             label: Text(
-                                _getOrderText(viewModel.order, viewModel.sort)),
+                                _getOrderText(context, viewModel.order, viewModel.sort)),
                             deleteIcon:
                                 const Icon(Icons.arrow_drop_down, size: 18),
                             onDeleted: null,
                           ),
                           itemBuilder: (context) => [
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: ('create_date', 'desc'),
-                              child: Text('最新収録'),
+                              child: Text(l10n.sortNewest),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: ('release', 'desc'),
-                              child: Text('発売日（新しい順）'),
+                              child: Text(l10n.sortReleaseDesc),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: ('release', 'asc'),
-                              child: Text('発売日（古い順）'),
+                              child: Text(l10n.sortReleaseAsc),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: ('dl_count', 'desc'),
-                              child: Text('売上（多い順）'),
+                              child: Text(l10n.sortSalesDesc),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: ('price', 'asc'),
-                              child: Text('価格（安い順）'),
+                              child: Text(l10n.sortPriceAsc),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: ('price', 'desc'),
-                              child: Text('価格（高い順）'),
+                              child: Text(l10n.sortPriceDesc),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: ('rate_average_2dp', 'desc'),
-                              child: Text('評価（高い順）'),
+                              child: Text(l10n.sortRatingDesc),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: ('review_count', 'desc'),
-                              child: Text('レビュー数（多い順）'),
+                              child: Text(l10n.sortReviewCountDesc),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: ('id', 'desc'),
-                              child: Text('RJ番号（降順）'),
+                              child: Text(l10n.sortIdDesc),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: ('id', 'asc'),
-                              child: Text('RJ番号（昇順）'),
+                              child: Text(l10n.sortIdAsc),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: ('random', 'desc'),
-                              child: Text('ランダム'),
+                              child: Text(l10n.sortRandom),
                             ),
                           ],
                           onSelected: (value) =>
@@ -237,12 +308,12 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
               builder: (context, viewModel, child) {
                 Widget? emptyWidget;
                 if (viewModel.works.isEmpty && viewModel.keyword.isEmpty) {
-                  emptyWidget = const Center(
-                    child: Text('キーワードを入力して検索'),
+                  emptyWidget = Center(
+                    child: Text(l10n.searchKeywordHint),
                   );
                 } else if (viewModel.works.isEmpty) {
-                  emptyWidget = const Center(
-                    child: Text('結果が見つかりませんでした'),
+                  emptyWidget = Center(
+                    child: Text(l10n.noResults),
                   );
                 }
 

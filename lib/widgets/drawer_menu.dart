@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:asmrapp/common/constants/strings.dart';
 import 'package:asmrapp/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:asmrapp/presentation/widgets/auth/login_dialog.dart';
 import 'package:asmrapp/screens/favorites_screen.dart';
+import 'package:asmrapp/screens/history_screen.dart';
 import 'package:asmrapp/screens/settings/settings_screen.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 
 class DrawerMenu extends StatelessWidget {
   const DrawerMenu({super.key});
@@ -18,6 +19,7 @@ class DrawerMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Drawer(
       backgroundColor: Theme.of(context).colorScheme.surface,
       child: ListTileTheme(
@@ -34,7 +36,7 @@ class DrawerMenu extends StatelessWidget {
                   color: Colors.deepPurple,
                 ),
                 child: Text(
-                  Strings.appName,
+                  'asmr.one',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 24,
@@ -47,7 +49,7 @@ class DrawerMenu extends StatelessWidget {
                 return ListTile(
                   leading: const Icon(Icons.person),
                   title: Text(
-                    authVM.isLoggedIn ? authVM.username ?? '' : 'ログイン',
+                    authVM.isLoggedIn ? authVM.username ?? '' : l10n.login,
                   ),
                   onTap: () {
                     Navigator.pop(context);
@@ -63,7 +65,7 @@ class DrawerMenu extends StatelessWidget {
 
             ListTile(
               leading: const Icon(Icons.favorite),
-              title: const Text(Strings.favorites),
+              title: Text(l10n.favorites),
               onTap: () {
                 Navigator.pop(context);
                 // 检查用户是否已登录
@@ -83,8 +85,21 @@ class DrawerMenu extends StatelessWidget {
               },
             ),
             ListTile(
+              leading: const Icon(Icons.history),
+              title: Text(l10n.history),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const HistoryScreen(),
+                  ),
+                );
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.settings),
-              title: const Text(Strings.settings),
+              title: Text(l10n.settings),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(

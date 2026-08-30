@@ -1,9 +1,11 @@
 import 'package:asmrapp/core/audio/events/playback_event.dart';
 import 'package:asmrapp/core/audio/models/audio_track_info.dart';
 import 'package:asmrapp/core/audio/models/playback_context.dart';
+import 'package:asmrapp/core/history/playback_history_repository.dart';
 import 'package:asmrapp/core/subtitle/i_subtitle_service.dart';
 import 'package:asmrapp/utils/logger.dart';
 import 'package:flutter/foundation.dart';
+import 'package:get_it/get_it.dart';
 import 'package:asmrapp/core/audio/i_audio_player_service.dart';
 import 'package:asmrapp/core/audio/models/subtitle.dart';
 import 'dart:async';
@@ -16,6 +18,9 @@ class PlayerViewModel extends ChangeNotifier {
   final ISubtitleService _subtitleService;
   final _subtitleLoader = SubtitleLoader();
 
+  final _historyRepository = GetIt.I<PlaybackHistoryRepository>();
+  int? _lastRecordedWorkId;
+
   bool _isPlaying = false;
   Duration? _position;
   Duration? _duration;
@@ -23,6 +28,9 @@ class PlayerViewModel extends ChangeNotifier {
   double _speed = 1.0;
   Timer? _sleepTimer;
   int? _sleepRemainingSeconds;
+
+  Duration? _repeatStart; // A点
+  Duration? _repeatEnd;   // B点
 
   final List<StreamSubscription> _subscriptions = [];
 
@@ -48,6 +56,13 @@ class PlayerViewModel extends ChangeNotifier {
           _position = event.position;
           _duration = event.duration;
           notifyListeners();
+          // 再生開始時に再生履歴を記録（直前と同じ workId のときはスキップ）
+          if (event.state.playing) {
+            _recordPlaybackHistory(event.position);
+          } else {
+            // 一時停止/停止時は記録済み ID をリセットし、同一作品の再開時も記録できるようにする
+            _lastRecordedWorkId = null;
+          }
         },
         onError: (error) => debugPrint('$_tag - 播放状态流错误: $error'),
       ),
@@ -57,6 +72,9 @@ class PlayerViewModel extends ChangeNotifier {
     _subscriptions.add(
       _eventHub.trackChange.listen(
         (event) {
+          // A/B点は曲ごとの情報のため、トラック変更時にリセットする
+          _repeatStart = null;
+          _repeatEnd = null;
           notifyListeners();
         },
         onError: (error) => debugPrint('$_tag - 音轨变更流错误: $error'),
@@ -68,6 +86,7 @@ class PlayerViewModel extends ChangeNotifier {
       _eventHub.playbackProgress.listen(
         (event) {
           _position = event.position;
+          _checkRepeatBoundary();
           if (_position != null) {
             _subtitleService.updatePosition(_position!);
           }
@@ -138,6 +157,40 @@ class PlayerViewModel extends ChangeNotifier {
 
   bool get isSleepTimerActive => _sleepRemainingSeconds != null;
   int? get sleepRemainingSeconds => _sleepRemainingSeconds;
+
+  Duration? get repeatStart => _repeatStart;
+  Duration? get repeatEnd => _repeatEnd;
+  bool get isRepeatActive => _repeatStart != null && _repeatEnd != null;
+
+  void setRepeatPointA() {
+    _repeatStart = _position ?? Duration.zero;
+    _repeatEnd = null; // B点リセット
+    notifyListeners();
+  }
+
+  void setRepeatPointB() {
+    final pos = _position ?? Duration.zero;
+    if (_repeatStart != null && pos > _repeatStart!) {
+      _repeatEnd = pos;
+      notifyListeners();
+    }
+  }
+
+  void clearRepeat() {
+    _repeatStart = null;
+    _repeatEnd = null;
+    notifyListeners();
+  }
+
+  // 呼び出し: playbackProgress stream 内で
+  void _checkRepeatBoundary() {
+    if (!isRepeatActive) return;
+    final pos = _position;
+    final end = _repeatEnd;
+    if (pos != null && end != null && pos >= end) {
+      seek(_repeatStart ?? Duration.zero);
+    }
+  }
 
   Future<void> playPause() async {
     if (_isPlaying) {
@@ -213,6 +266,8 @@ class PlayerViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _sleepTimer?.cancel();
+    _repeatStart = null;
+    _repeatEnd = null;
     for (var subscription in _subscriptions) {
       subscription.cancel();
     }
@@ -241,6 +296,28 @@ class PlayerViewModel extends ChangeNotifier {
 
   AudioTrackInfo? get currentTrackInfo => _audioService.currentTrack;
   PlaybackContext? get currentContext => _audioService.currentContext;
+
+  void _recordPlaybackHistory(Duration position) async {
+    try {
+      final work = _audioService.currentContext?.work;
+      if (work == null) return;
+      final workId = work.id;
+      if (workId == null) return;
+      if (workId == _lastRecordedWorkId) return;
+      _lastRecordedWorkId = workId;
+
+      final track = _audioService.currentTrack;
+      await _historyRepository.record(
+        workId: workId,
+        title: work.title ?? '',
+        sourceId: work.sourceId ?? '',
+        coverUrl: track?.coverUrl ?? work.mainCoverUrl ?? '',
+        positionMs: position.inMilliseconds,
+      );
+    } catch (e) {
+      debugPrint('$_tag - 再生履歴の記録に失敗: $e');
+    }
+  }
 
   Future<void> seekToNextLyric() async {
     final currentSubtitle = _subtitleService.currentSubtitleWithState;

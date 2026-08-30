@@ -15,11 +15,14 @@ import '../subtitle/subtitle_loader.dart';
 import '../../core/audio/storage/i_playback_state_repository.dart';
 import '../../core/audio/storage/playback_state_repository.dart';
 import '../audio/events/playback_event_hub.dart';
+import '../history/search_history_repository.dart';
+import '../history/playback_history_repository.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/platform/i_lyric_overlay_controller.dart';
 import '../../core/platform/lyric_overlay_controller.dart';
 import '../../core/platform/lyric_overlay_manager.dart';
 import '../../core/platform/wakelock_controller.dart';
+import '../filter/blocklist_repository.dart';
 
 final getIt = GetIt.instance;
 
@@ -35,6 +38,14 @@ Future<void> setupServiceLocator() async {
   // 注册 PlaybackStateRepository
   getIt.registerLazySingleton<IPlaybackStateRepository>(
     () => PlaybackStateRepository(getIt()),
+  );
+
+  // 注册履歴リポジトリ
+  getIt.registerLazySingleton<SearchHistoryRepository>(
+    () => SearchHistoryRepository(getIt<SharedPreferences>()),
+  );
+  getIt.registerLazySingleton<PlaybackHistoryRepository>(
+    () => PlaybackHistoryRepository(getIt<SharedPreferences>()),
   );
 
   // 核心服务
@@ -94,6 +105,11 @@ Future<void> setupServiceLocator() async {
 
   // 注册 WakeLockController
   getIt.registerLazySingleton(() => WakeLockController(prefs));
+
+  // 注册 BlocklistRepository
+  getIt.registerLazySingleton<BlocklistRepository>(
+    () => BlocklistRepository(prefs),
+  );
 }
 
 Future<void> setupSubtitleServices() async {

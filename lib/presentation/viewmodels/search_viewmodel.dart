@@ -4,9 +4,12 @@ import 'package:asmrapp/data/models/works/work.dart';
 import 'package:asmrapp/data/models/works/pagination.dart';
 import 'package:asmrapp/data/services/api_service.dart';
 import 'package:asmrapp/utils/logger.dart';
+import 'package:asmrapp/core/history/search_history_repository.dart';
+import 'package:asmrapp/core/filter/blocklist_repository.dart';
 
 class SearchViewModel extends ChangeNotifier {
   final _apiService = GetIt.I<ApiService>();
+  final _searchHistory = GetIt.I<SearchHistoryRepository>();
 
   List<Work> _works = [];
   List<Work> get works => _works;
@@ -73,10 +76,16 @@ class SearchViewModel extends ChangeNotifier {
         hasSubtitle: _hasSubtitle, // 添加字幕过滤
       );
 
-      _works = response.works;
+      _works = await GetIt.I<BlocklistRepository>().filterWorks(response.works);
       _pagination = response.pagination;
       _currentPage = page;
       AppLogger.info('搜索成功: ${response.works.length}个结果');
+      // 検索成功時に履歴へ追加（失敗しても検索結果には影響させない）
+      try {
+        await _searchHistory.add(keyword);
+      } catch (e) {
+        AppLogger.error('検索履歴の保存に失敗', e);
+      }
     } catch (e) {
       AppLogger.error('搜索失败', e);
       _error = e.toString();
