@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:asmrapp/widgets/drawer_menu.dart';
 import 'package:asmrapp/presentation/viewmodels/favorites_viewmodel.dart';
 import 'package:asmrapp/presentation/layouts/work_layout_strategy.dart';
-import 'package:asmrapp/widgets/pagination_controls.dart';
 import 'package:asmrapp/widgets/work_grid_view.dart';
 import 'package:asmrapp/l10n/app_localizations.dart';
 
@@ -24,22 +23,21 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     super.initState();
     _viewModel = FavoritesViewModel();
     _viewModel.loadFavorites();
+    _scrollController.addListener(_onScroll);
   }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
   }
 
-  void _onPageChanged(int page) async {
-    await _viewModel.loadPage(page);
-    if (_scrollController.hasClients) {
-      _scrollController.animateTo(
-        0,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 400) {
+      _viewModel.loadMore();
     }
   }
 
@@ -65,11 +63,27 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     layoutStrategy: _layoutStrategy,
                     scrollController: _scrollController,
                     bottomWidget: viewModel.works.isNotEmpty
-                        ? PaginationControls(
-                            currentPage: viewModel.currentPage,
-                            totalPages: viewModel.totalPages ?? 1,
-                            onPageChanged: _onPageChanged,
-                            isLoading: viewModel.isLoading,
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (viewModel.isLoadingMore)
+                                  const Padding(
+                                    padding: EdgeInsets.only(bottom: 8),
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                Text(
+                                  AppLocalizations.of(context).searchResultCount(
+                                    viewModel.works.length,
+                                    viewModel.totalCount ??
+                                        viewModel.works.length,
+                                  ),
+                                  style:
+                                      Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
                           )
                         : null,
                   ),

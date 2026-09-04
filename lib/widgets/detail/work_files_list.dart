@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:asmrapp/data/models/files/files.dart';
 import 'package:asmrapp/data/models/files/child.dart';
+import 'package:asmrapp/core/audio/models/file_path.dart';
 import 'package:asmrapp/widgets/detail/work_folder_item.dart';
 import 'package:asmrapp/widgets/detail/work_file_item.dart';
 import 'package:asmrapp/l10n/app_localizations.dart';
@@ -15,11 +16,18 @@ class WorkFilesList extends StatelessWidget {
     this.onFileTap,
   });
 
+  // M6注: 音声フォルダパスはツリー全体からここで事前計算し、
+  // 各WorkFolderItemへ引数で渡す。static共有状態は使わない。
+  static const _audioFormats = ['.mp3', '.wav'];
+
   @override
   Widget build(BuildContext context) {
-    // 重置文件夹展开状态
-    WorkFolderItem.resetExpandState();
-    
+    // ツリー全体から最初の音声フォルダパスを事前計算（副作用なし）
+    final audioFolderPath = FilePath.findFirstAudioFolderPath(
+      files.children,
+      formats: _audioFormats,
+    );
+
     return Card(
       margin: const EdgeInsets.all(8),
       child: Column(
@@ -44,6 +52,7 @@ class WorkFilesList extends StatelessWidget {
                           folder: child,
                           indentation: 0,
                           onFileTap: onFileTap,
+                          audioFolderPath: audioFolderPath,
                         )
                       : WorkFileItem(
                           file: child,

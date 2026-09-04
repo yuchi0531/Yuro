@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_resume_short">続きから再生</string>
+    <string name="shortcut_resume_long">前回の続きから再生</string>
+</resources>

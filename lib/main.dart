@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'screens/main_screen.dart';
 import 'package:asmrapp/core/theme/app_theme.dart';
 import 'package:asmrapp/core/theme/theme_controller.dart';
+import 'package:asmrapp/core/locale/locale_controller.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'screens/search_screen.dart';
 
@@ -32,9 +33,12 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => getIt<ThemeController>(),
         ),
+        ChangeNotifierProvider(
+          create: (_) => getIt<LocaleController>(),
+        ),
       ],
-      child: Consumer<ThemeController>(
-        builder: (context, themeController, child) {
+      child: Consumer2<ThemeController, LocaleController>(
+        builder: (context, themeController, localeController, child) {
           return DynamicColorBuilder(
             builder: (lightDynamic, darkDynamic) {
               final useDynamic = themeController.useDynamicColor;
@@ -59,7 +63,7 @@ class MyApp extends StatelessWidget {
                 title: Strings.appName,
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
-                locale: const Locale('ja'),
+                locale: localeController.locale,
                 theme: AppTheme.light(lightScheme),
                 darkTheme: AppTheme.dark(darkScheme),
                 themeMode: themeController.themeMode,

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
 
 class AppLogger {
@@ -13,7 +14,7 @@ class AppLogger {
   );
 
   static void init() {
-    Logger.level = Level.debug;
+    Logger.level = kDebugMode ? Level.debug : Level.warning;
   }
 
   static void debug(String message) => _logger.d(message);

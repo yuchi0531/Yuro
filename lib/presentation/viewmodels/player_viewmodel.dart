@@ -1,5 +1,6 @@
 import 'package:asmrapp/core/audio/events/playback_event.dart';
 import 'package:asmrapp/core/audio/models/audio_track_info.dart';
+import 'package:asmrapp/core/audio/models/play_mode.dart';
 import 'package:asmrapp/core/audio/models/playback_context.dart';
 import 'package:asmrapp/core/history/playback_history_repository.dart';
 import 'package:asmrapp/core/subtitle/i_subtitle_service.dart';
@@ -26,11 +27,13 @@ class PlayerViewModel extends ChangeNotifier {
   Duration? _duration;
   Subtitle? _currentSubtitle;
   double _speed = 1.0;
+  PlayMode _playMode = PlayMode.sequence;
   Timer? _sleepTimer;
   int? _sleepRemainingSeconds;
 
   Duration? _repeatStart; // A点
   Duration? _repeatEnd;   // B点
+  bool _isRepeatSeeking = false;
 
   final List<StreamSubscription> _subscriptions = [];
 
@@ -75,6 +78,7 @@ class PlayerViewModel extends ChangeNotifier {
           // A/B点は曲ごとの情報のため、トラック変更時にリセットする
           _repeatStart = null;
           _repeatEnd = null;
+          _isRepeatSeeking = false;
           notifyListeners();
         },
         onError: (error) => debugPrint('$_tag - 音轨变更流错误: $error'),
@@ -100,10 +104,23 @@ class PlayerViewModel extends ChangeNotifier {
     _subscriptions.add(
       _eventHub.contextChange.listen(
         (event) async {
-          await _loadSubtitleIfAvailable(event.context);
-          // 如果有保存的位置，在字幕加载完成后更新位置
-          if (_position != null) {
-            _subtitleService.updatePosition(_position!);
+          try {
+            if (_playMode != event.context.playMode) {
+              _playMode = event.context.playMode;
+              notifyListeners();
+            }
+            await _loadSubtitleIfAvailable(event.context);
+            // 如果有保存的位置，在字幕加载完成后更新位置
+            if (_position != null) {
+              _subtitleService.updatePosition(_position!);
+            }
+          } catch (e) {
+            try {
+              _subtitleService.clearSubtitle();
+            } catch (_) {
+              // clear自体は失敗しても無視する
+            }
+            debugPrint('$_tag - 字幕ロードに失敗: $e');
           }
         },
         onError: (error) => debugPrint('$_tag - 上下文流错误: $error'),
@@ -113,12 +130,22 @@ class PlayerViewModel extends ChangeNotifier {
     // 使用新添加的 initialState 流
     _subscriptions.add(
       _eventHub.initialState.listen(
-        (event) {
-          if (event.track != null) {
-            notifyListeners();
-          }
-          if (event.context != null) {
-            _loadSubtitleIfAvailable(event.context!);
+        (event) async {
+          try {
+            if (event.track != null) {
+              notifyListeners();
+            }
+            if (event.context != null) {
+              _playMode = event.context!.playMode;
+              await _loadSubtitleIfAvailable(event.context!);
+            }
+          } catch (e) {
+            try {
+              _subtitleService.clearSubtitle();
+            } catch (_) {
+              // clear自体は失敗しても無視する
+            }
+            debugPrint('$_tag - 字幕ロードに失敗: $e');
           }
         },
         onError: (error) => debugPrint('$_tag - 初始状态流错误: $error'),
@@ -154,6 +181,8 @@ class PlayerViewModel extends ChangeNotifier {
   Duration? get duration => _duration;
   Subtitle? get currentSubtitle => _currentSubtitle;
   double get speed => _speed;
+  // audio サービス側の context が正とする (復元直後も正しく表示するため)。
+  PlayMode get playMode => _audioService.currentContext?.playMode ?? _playMode;
 
   bool get isSleepTimerActive => _sleepRemainingSeconds != null;
   int? get sleepRemainingSeconds => _sleepRemainingSeconds;
@@ -179,24 +208,38 @@ class PlayerViewModel extends ChangeNotifier {
   void clearRepeat() {
     _repeatStart = null;
     _repeatEnd = null;
+    _isRepeatSeeking = false;
     notifyListeners();
   }
 
   // 呼び出し: playbackProgress stream 内で
   void _checkRepeatBoundary() {
     if (!isRepeatActive) return;
+    if (_isRepeatSeeking) return;
     final pos = _position;
     final end = _repeatEnd;
-    if (pos != null && end != null && pos >= end) {
-      seek(_repeatStart ?? Duration.zero);
+    final start = _repeatStart;
+    if (pos != null && end != null && start != null && pos >= end) {
+      _isRepeatSeeking = true;
+      // 高頻度Streamによる多重seek・順序逆転を防ぐため、一度だけseekし、
+      // 完了まで再入を抑止する。楽観的に位置を更新して即時再トリガも防ぐ。
+      _position = start;
+      unawaited(
+        seek(start).then((_) {
+          _isRepeatSeeking = false;
+        }).catchError((Object e) {
+          _isRepeatSeeking = false;
+          debugPrint('$_tag - ABリピートseekに失敗: $e');
+        }),
+      );
     }
   }
 
   Future<void> playPause() async {
     if (_isPlaying) {
-      _audioService.pause();
+      await _audioService.pause();
     } else {
-      _audioService.resume();
+      await _audioService.resume();
     }
   }
 
@@ -223,6 +266,28 @@ class PlayerViewModel extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       debugPrint('$_tag - 设置播放速度失败: $e');
+    }
+  }
+
+  Future<void> setPlayMode(PlayMode mode) async {
+    if (playMode == mode) return;
+    try {
+      await _audioService.setPlayMode(mode);
+      _playMode = mode;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('$_tag - 再生モード切替に失敗: $e');
+    }
+  }
+
+  Future<void> cyclePlayMode() async {
+    switch (playMode) {
+      case PlayMode.single:
+        await setPlayMode(PlayMode.loop);
+      case PlayMode.loop:
+        await setPlayMode(PlayMode.sequence);
+      case PlayMode.sequence:
+        await setPlayMode(PlayMode.single);
     }
   }
 
@@ -268,6 +333,7 @@ class PlayerViewModel extends ChangeNotifier {
     _sleepTimer?.cancel();
     _repeatStart = null;
     _repeatEnd = null;
+    _isRepeatSeeking = false;
     for (var subscription in _subscriptions) {
       subscription.cancel();
     }

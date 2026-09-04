@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:asmrapp/l10n/app_localizations.dart';
+import 'package:asmrapp/widgets/filter/work_sort.dart';
 
 class FilterWithKeyword extends StatelessWidget {
   final bool hasSubtitle;
@@ -8,6 +9,10 @@ class FilterWithKeyword extends StatelessWidget {
   final String? keyword;
   final Function(String)? onSearch;
   final VoidCallback? onClear;
+  final String? currentOrder;
+  final String? currentSort;
+  final void Function(String order, String sort)? onSortSelected;
+  final String? defaultOrderLabel;
 
   const FilterWithKeyword({
     super.key,
@@ -17,11 +22,17 @@ class FilterWithKeyword extends StatelessWidget {
     this.keyword,
     this.onSearch,
     this.onClear,
+    this.currentOrder,
+    this.currentSort,
+    this.onSortSelected,
+    this.defaultOrderLabel,
   });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final onSortSelected = this.onSortSelected;
 
     return Material(
       elevation: 2,
@@ -71,6 +82,25 @@ class FilterWithKeyword extends StatelessWidget {
                 ),
               ),
             ),
+            if (onSortSelected != null) ...[
+              const SizedBox(width: 8),
+              FilterChip(
+                label: Text(WorkSort.label(
+                  l10n,
+                  currentOrder ?? WorkSort.defaultOrder,
+                  currentSort ?? 'desc',
+                  defaultOrderLabel ?? l10n.sort,
+                )),
+                avatar: const Icon(Icons.sort, size: 18),
+                onSelected: (_) => WorkSort.showSheet(
+                  context: context,
+                  currentOrder: currentOrder ?? WorkSort.defaultOrder,
+                  currentSort: currentSort ?? 'desc',
+                  defaultLabel: defaultOrderLabel ?? l10n.sort,
+                  onSelected: onSortSelected,
+                ),
+              ),
+            ],
           ],
         ),
       ),

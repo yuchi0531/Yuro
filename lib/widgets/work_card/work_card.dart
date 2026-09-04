@@ -6,11 +6,13 @@ import 'components/work_info_section.dart';
 class WorkCard extends StatelessWidget {
   final Work work;
   final VoidCallback? onTap;
+  final List<String>? audioUrls;
 
   const WorkCard({
     super.key,
     required this.work,
     this.onTap,
+    this.audioUrls,
   });
 
   @override
@@ -32,6 +34,7 @@ class WorkCard extends StatelessWidget {
               imageUrl: work.mainCoverUrl ?? '',
               workId: work.id ?? 0,
               sourceId: work.sourceId ?? '',
+              audioUrls: audioUrls,
             ),
             Expanded(
               child: WorkInfoSection(work: work),

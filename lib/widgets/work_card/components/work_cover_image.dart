@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
+import 'offline_badge.dart';
 
 class WorkCoverImage extends StatelessWidget {
   final String imageUrl;
   final int workId;
   final String sourceId;
+  final List<String>? audioUrls;
   // 195/146 ≈ 1.336
   static const double _aspectRatio = 195 / 146;
 
@@ -14,6 +16,7 @@ class WorkCoverImage extends StatelessWidget {
     required this.imageUrl,
     required this.workId,
     required this.sourceId,
+    this.audioUrls,
   });
 
   @override
@@ -66,6 +69,12 @@ class WorkCoverImage extends StatelessWidget {
               ),
             ),
           ),
+          if (audioUrls != null && audioUrls!.isNotEmpty)
+            Positioned(
+              right: 8,
+              top: 8,
+              child: OfflineBadge(audioUrls: audioUrls),
+            ),
         ],
       ),
     );

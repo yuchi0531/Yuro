@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:asmrapp/data/models/playlists_with_exist_statu/pagination.dart';
 import 'package:asmrapp/data/models/playlists_with_exist_statu/playlist.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:asmrapp/data/models/files/files.dart';
 import 'package:asmrapp/data/models/files/child.dart';
 import 'package:asmrapp/data/models/works/work.dart';
@@ -17,6 +19,12 @@ import 'package:asmrapp/core/audio/cache/audio_cache_manager.dart';
 import 'package:dio/dio.dart';
 import 'package:asmrapp/l10n/app_localizations.dart';
 
+/// 保存対象の音声 URL が存在しない場合に投げる例外。
+/// UI 側で l10n の dl_noAudio にマッピングして通知する。
+class DownloadNoAudioException implements Exception {
+  const DownloadNoAudioException();
+}
+
 class DetailViewModel extends ChangeNotifier {
   late final ApiService _apiService;
   late final IAudioPlayerService _audioService;
@@ -31,19 +39,24 @@ class DetailViewModel extends ChangeNotifier {
   bool _checkingRecommendations = false;
 
   // 收藏夹相关状态
+  // 注意: ローディングフラグは _loadingPlaylists に一本化。
+  // 旧 _loadingFavorite との二重管理は廃止し、loadingFavorite は
+  // 後方互換のためのエイリアスとして残す。
   bool _loadingPlaylists = false;
   String? _playlistsError;
   List<Playlist>? _playlists;
   Pagination? _playlistsPagination;
 
-  bool _loadingFavorite = false;
-  bool get loadingFavorite => _loadingFavorite;
+  bool get loadingFavorite => _loadingPlaylists;
 
   MarkStatus? _currentMarkStatus;
   MarkStatus? get currentMarkStatus => _currentMarkStatus;
 
   bool _loadingMark = false;
   bool get loadingMark => _loadingMark;
+
+  Playlist? _defaultMarkTargetPlaylist;
+  Playlist? get defaultMarkTargetPlaylist => _defaultMarkTargetPlaylist;
 
   // 添加取消标记
   final _cancelToken = CancelToken();
@@ -52,10 +65,16 @@ class DetailViewModel extends ChangeNotifier {
   bool _isDownloading = false;
   int _downloadedCount = 0;
   int _totalCount = 0;
+  List<String> _failedUrls = [];
+  int _lastSucceededCount = 0;
   bool get isDownloading => _isDownloading;
   double get downloadProgress => _totalCount == 0 ? 0 : _downloadedCount / _totalCount;
   int get downloadedCount => _downloadedCount;
   int get totalCount => _totalCount;
+  List<String> get failedUrls => List.unmodifiable(_failedUrls);
+  int get lastSucceededCount => _lastSucceededCount;
+  int get lastFailedCount => _failedUrls.length;
+  bool get hasDownloadFailure => _failedUrls.isNotEmpty;
 
   DetailViewModel({
     required this.work,
@@ -116,8 +135,10 @@ class DetailViewModel extends ChangeNotifier {
       );
       AppLogger.info('文件加载成功: ${work.id}');
     } catch (e) {
-      if (e is! DioException || e.type != DioExceptionType.cancel) {
+      if (e is DioException && e.type == DioExceptionType.cancel) {
         AppLogger.info('加载文件失败，用户取消请求');
+      } else {
+        AppLogger.error('加载文件失败', e);
         _error = userFriendlyApiError(e);
       }
     } finally {
@@ -158,27 +179,84 @@ class DetailViewModel extends ChangeNotifier {
   }
 
   /// 作品内の全音声ファイルを事前にダウンロード（キャッシュ）する
-  Future<void> downloadWorkFiles() async {
+  /// URL が 0 件の場合は [DownloadNoAudioException] を投げ、呼び出し側で
+  /// UI 通知する。完了時は [PrefetchResult] を返し、成功/失敗件数を伝える。
+  Future<PrefetchResult> downloadWorkFiles() async {
     final files = _files;
-    if (files == null || files.children == null) return;
-    if (_isDownloading) return;
+    if (files == null || files.children == null) {
+      throw const DownloadNoAudioException();
+    }
+    if (_isDownloading) {
+      return PrefetchResult(
+        succeeded: _lastSucceededCount,
+        failedUrls: List.of(_failedUrls),
+      );
+    }
 
     final urls = _collectAudioUrls(files.children!);
-    if (urls.isEmpty) return;
+    if (urls.isEmpty) {
+      throw const DownloadNoAudioException();
+    }
 
     _isDownloading = true;
     _downloadedCount = 0;
     _totalCount = urls.length;
+    _failedUrls = [];
+    _lastSucceededCount = 0;
     notifyListeners();
 
     try {
-      await AudioCacheManager.prefetchFiles(
+      final result = await AudioCacheManager.prefetchFiles(
         urls,
         onProgress: (d, t) {
           _downloadedCount = d;
           _totalCount = t;
           notifyListeners();
         },
+      );
+      _failedUrls = result.failedUrls;
+      _lastSucceededCount = result.succeeded;
+      return result;
+    } finally {
+      if (!_disposed) {
+        _isDownloading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  /// 前回失敗した URL のみを再試行する。失敗がなければ何もせず空の成功を返す。
+  Future<PrefetchResult> retryFailedDownloads() async {
+    if (_isDownloading) {
+      return PrefetchResult(
+        succeeded: _lastSucceededCount,
+        failedUrls: List.of(_failedUrls),
+      );
+    }
+    final targets = List<String>.from(_failedUrls);
+    if (targets.isEmpty) {
+      return PrefetchResult(succeeded: _lastSucceededCount, failedUrls: const []);
+    }
+
+    _isDownloading = true;
+    _downloadedCount = 0;
+    _totalCount = targets.length;
+    notifyListeners();
+
+    try {
+      final result = await AudioCacheManager.prefetchFiles(
+        targets,
+        onProgress: (d, t) {
+          _downloadedCount = d;
+          _totalCount = t;
+          notifyListeners();
+        },
+      );
+      _lastSucceededCount += result.succeeded;
+      _failedUrls = result.failedUrls;
+      return PrefetchResult(
+        succeeded: _lastSucceededCount,
+        failedUrls: List.of(_failedUrls),
       );
     } finally {
       if (!_disposed) {
@@ -231,45 +309,64 @@ class DetailViewModel extends ChangeNotifier {
   }
 
   Future<void> showPlaylistsDialog(BuildContext context) async {
-    _loadingFavorite = true;
+    // フラグ一本化: _loadingPlaylists のみを使用。
+    // ダイアログ内では Consumer で本 ViewModel を購読するため、
+    // loadPlaylists の notifyListeners が表示中にも反映される。
+    // 注意: ここで _loadingPlaylists=true を先行セットすると
+    // loadPlaylists 先頭のガードに弾かれて取得が走らないため、
+    // フラグ操作は loadPlaylists に一任する（エラーだけ事前クリア）。
+    _playlistsError = null;
     notifyListeners();
-    
+
+    final dialogContext = context;
+    // ダイアログを先に開き、Consumer 経由でスピナー更新を受け取る。
+    unawaited(
+      showDialog(
+        context: dialogContext,
+        builder: (dialogContext) => ChangeNotifierProvider.value(
+          value: this,
+          child: Consumer<DetailViewModel>(
+            builder: (context, viewModel, _) => PlaylistSelectionDialog(
+              playlists: viewModel.playlists,
+              isLoading: viewModel.loadingPlaylists,
+              error: viewModel.playlistsError,
+              onRetry: () => viewModel.loadPlaylists(),
+              onPlaylistTap: (playlist) async {
+                try {
+                  await viewModel.togglePlaylistWork(playlist);
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(context).operationFailed(
+                            userFriendlyApiError(e),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                }
+              },
+            ),
+          ),
+        ),
+      ).then((_) {
+        // ダイアログ破棄時に残留ローディング表示を残さない。
+        if (_loadingPlaylists) {
+          _loadingPlaylists = false;
+          notifyListeners();
+        }
+      }),
+    );
+
     try {
       await loadPlaylists();
-      _loadingFavorite = false;
-      notifyListeners();
-      
-      if (!context.mounted) return;
-      
-      await showDialog(
-        context: context,
-        builder: (context) => PlaylistSelectionDialog(
-          playlists: playlists,
-          isLoading: loadingPlaylists,
-          error: playlistsError,
-          onRetry: () => loadPlaylists(),
-          onPlaylistTap: (playlist) async {
-            try {
-              await togglePlaylistWork(playlist);
-            } catch (e) {
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      AppLocalizations.of(context).operationFailed(
-                        userFriendlyApiError(e),
-                      ),
-                    ),
-                  ),
-                );
-              }
-            }
-          },
-        ),
-      );
     } catch (e) {
-      _loadingFavorite = false;
-      notifyListeners();
+      if (!dialogContext.mounted) {
+        _loadingPlaylists = false;
+        notifyListeners();
+      }
       rethrow;
     }
   }
@@ -313,9 +410,13 @@ class DetailViewModel extends ChangeNotifier {
         work.id.toString(),
         _apiService.convertMarkStatusToApi(status),
       );
-      
+
       _currentMarkStatus = status;
       AppLogger.info('更新标记状态成功: ${status.label}');
+
+      // マーク時にデフォルト保存先プレイリストへ自動追加する。
+      // 追加失敗はマーク状態を壊さないようログのみに留める。
+      await _addWorkToDefaultMarkTarget();
     } catch (e) {
       AppLogger.error('更新标记状态失败', e);
       rethrow;
@@ -325,12 +426,46 @@ class DetailViewModel extends ChangeNotifier {
     }
   }
 
-  void showMarkDialog(BuildContext context) {
+  /// デフォルトのマーク保存先プレイリストを取得（キャッシュあり）。
+  /// 取得失敗時は null を返し、呼び出し側で保存先表示を省略する。
+  Future<Playlist?> loadDefaultMarkTargetPlaylist() async {
+    if (_defaultMarkTargetPlaylist != null) {
+      return _defaultMarkTargetPlaylist;
+    }
+    try {
+      _defaultMarkTargetPlaylist =
+          await _apiService.getDefaultMarkTargetPlaylist();
+      return _defaultMarkTargetPlaylist;
+    } catch (e) {
+      AppLogger.error('默认标记目标收藏夹获取失败', e);
+      return null;
+    }
+  }
+
+  Future<void> _addWorkToDefaultMarkTarget() async {
+    try {
+      final target = await loadDefaultMarkTargetPlaylist();
+      final playlistId = target?.id;
+      if (playlistId == null || playlistId.isEmpty) return;
+      await _apiService.addWorkToPlaylist(
+        playlistId: playlistId,
+        workId: work.id.toString(),
+      );
+      AppLogger.info('默认标记目标收藏夹追加成功: $playlistId');
+    } catch (e) {
+      AppLogger.error('默认标记目标收藏夹追加失败', e);
+    }
+  }
+
+  Future<void> showMarkDialog(BuildContext context) async {
+    final target = await loadDefaultMarkTargetPlaylist();
+    if (!context.mounted) return;
     showDialog(
       context: context,
       builder: (dialogContext) => MarkSelectionDialog(
         currentStatus: _currentMarkStatus,
         loading: _loadingMark,
+        defaultTargetName: target?.name,
         onMarkSelected: (status) async {
           try {
             await updateMarkStatus(status);

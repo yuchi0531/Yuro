@@ -4,6 +4,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:audio_session/audio_session.dart';
 import './i_audio_player_service.dart';
 import './models/audio_track_info.dart';
+import './models/play_mode.dart';
 import './models/playback_context.dart';
 import './notification/audio_notification_service.dart';
 import './storage/i_playback_state_repository.dart';
@@ -118,6 +119,11 @@ class AudioPlayerService implements IAudioPlayerService {
   // 播放速度
   @override
   Future<void> setSpeed(double speed) => _playbackController.setSpeed(speed);
+
+  // 再生モード
+  @override
+  Future<void> setPlayMode(PlayMode mode) =>
+      _playbackController.setPlayMode(mode);
 
   @override
   double get speed => _player.speed;

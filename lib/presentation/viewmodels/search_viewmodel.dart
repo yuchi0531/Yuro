@@ -32,6 +32,13 @@ class SearchViewModel extends ChangeNotifier {
   int _currentPage = 1;
   int get currentPage => _currentPage;
 
+  int? get totalCount => _pagination?.totalCount;
+
+  bool get hasMore => _pagination == null || _currentPage < totalPages;
+
+  bool _isLoadingMore = false;
+  bool get isLoadingMore => _isLoadingMore;
+
   bool _hasSubtitle = false;
   bool get hasSubtitle => _hasSubtitle;
 
@@ -64,6 +71,7 @@ class SearchViewModel extends ChangeNotifier {
 
     _keyword = keyword;
     _isLoading = true;
+    _isLoadingMore = false;
     _error = null;
     notifyListeners();
 
@@ -100,6 +108,39 @@ class SearchViewModel extends ChangeNotifier {
   Future<void> loadPage(int page) async {
     if (_keyword.isEmpty) return;
     await search(_keyword, page: page);
+  }
+
+  /// 次ページを追加読み込み（無限スクロール用）
+  Future<void> loadMore() async {
+    if (!hasMore || _isLoading || _isLoadingMore) return;
+    if (_keyword.isEmpty) return;
+
+    _isLoadingMore = true;
+    notifyListeners();
+
+    try {
+      final nextPage = _currentPage + 1;
+      AppLogger.info('追加読み込み: $_keyword, 页码: $nextPage');
+      final response = await _apiService.searchWorks(
+        keyword: _keyword,
+        page: nextPage,
+        order: _order,
+        sort: _sort,
+        hasSubtitle: _hasSubtitle,
+      );
+
+      final filtered =
+          await GetIt.I<BlocklistRepository>().filterWorks(response.works);
+      _works = [..._works, ...filtered];
+      _pagination = response.pagination;
+      _currentPage = nextPage;
+      AppLogger.info('追加読み込み成功: ${response.works.length}个结果');
+    } catch (e) {
+      AppLogger.error('追加読み込み失敗', e);
+    } finally {
+      _isLoadingMore = false;
+      notifyListeners();
+    }
   }
 
   /// 清空搜索结果

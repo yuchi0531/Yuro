@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 続きから再生: 既存の PlaybackState 復元経路で再生を再開する -->
+    <shortcut
+        android:shortcutId="resume"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_resume_short"
+        android:shortcutLongLabel="@string/shortcut_resume_long">
+        <intent
+            android:action="one.asmr.yuro.action.RESUME"
+            android:targetPackage="one.asmr.yuro"
+            android:targetClass="one.asmr.yuro.MainActivity" />
+    </shortcut>
+</shortcuts>

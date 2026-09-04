@@ -1,5 +1,6 @@
 import 'package:asmrapp/utils/logger.dart';
 import 'package:just_audio/just_audio.dart';
+import '../models/play_mode.dart';
 import '../models/playback_context.dart';
 import '../state/playback_state_manager.dart';
 import '../utils/playlist_builder.dart';
@@ -30,6 +31,16 @@ class PlaybackController {
   // 播放速度
   Future<void> setSpeed(double speed) async {
     await _player.setSpeed(speed);
+  }
+
+  // 再生モード切替: context を更新し、just_audio の LoopMode に反映。
+  // 永続化は既存の PlaybackState 経路 (saveState -> SharedPreferences) に乗せる。
+  Future<void> setPlayMode(PlayMode mode) async {
+    final context = _stateManager.currentContext;
+    if (context == null || context.playMode == mode) return;
+    _stateManager.updateContext(context.copyWithMode(mode));
+    await _applyLoopMode(mode);
+    await _stateManager.saveState();
   }
   
   // 播放列表控制
@@ -116,6 +127,7 @@ class PlaybackController {
       // 3. 更新上下文
       AppLogger.debug('更新播放上下文');
       _stateManager.updateContext(context);
+      await _applyLoopMode(context.playMode);
       
       // 4. 设置新的播放源
       AppLogger.debug('设置播放源: 初始位置=${initialPosition?.inMilliseconds}ms');
@@ -158,5 +170,16 @@ class PlaybackController {
   void _updateTrackAndContext(Child file, Work work) {
     AppLogger.debug('更新轨道和上下文: file=${file.title}');
     _stateManager.updateTrackAndContext(file, work);
+  }
+
+  Future<void> _applyLoopMode(PlayMode mode) async {
+    switch (mode) {
+      case PlayMode.single:
+        await _player.setLoopMode(LoopMode.one);
+      case PlayMode.loop:
+        await _player.setLoopMode(LoopMode.all);
+      case PlayMode.sequence:
+        await _player.setLoopMode(LoopMode.off);
+    }
   }
 } 

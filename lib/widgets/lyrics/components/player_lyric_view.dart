@@ -6,6 +6,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:asmrapp/core/subtitle/i_subtitle_service.dart';
 import 'package:asmrapp/core/audio/models/subtitle.dart';
 import 'lyric_line.dart';
+import 'manual_subtitle_sheet.dart';
 import 'package:asmrapp/presentation/viewmodels/player_viewmodel.dart';
 import 'package:asmrapp/l10n/app_localizations.dart';
 
@@ -95,8 +96,20 @@ class _PlayerLyricViewState extends State<PlayerLyricView> {
         final subtitleList = _subtitleService.subtitleList;
 
         if (subtitleList == null || subtitleList.subtitles.isEmpty) {
+          final l10n = AppLocalizations.of(context);
           return Center(
-            child: Text(AppLocalizations.of(context).noLyrics),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.noLyrics),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => showManualSubtitleSheet(context),
+                  icon: const Icon(Icons.add_link),
+                  label: Text(l10n.lyric_specifyManually),
+                ),
+              ],
+            ),
           );
         }
 

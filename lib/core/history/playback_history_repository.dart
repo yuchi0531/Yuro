@@ -45,6 +45,20 @@ class PlaybackHistoryRepository {
       ),
     );
     if (list.length > _maxItems) list.removeRange(_maxItems, list.length);
+    await _save(list);
+  }
+
+  Future<void> remove(int workId) async {
+    final list = await load();
+    list.removeWhere((e) => e.workId == workId);
+    await _save(list);
+  }
+
+  Future<void> clear() async {
+    await _prefs.remove(_key);
+  }
+
+  Future<void> _save(List<PlaybackHistoryEntry> list) async {
     await _prefs.setString(
       _key,
       jsonEncode(list.map((e) => e.toJson()).toList()),

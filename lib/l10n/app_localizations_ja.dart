@@ -464,4 +464,226 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rating => '評価';
+
+  @override
+  String get sortRatingAsc => '評価（低い順）';
+
+  @override
+  String get sortReviewCountAsc => 'レビュー数（少ない順）';
+
+  @override
+  String searchResultCount(Object shown, Object total) {
+    return '全$total件中$shown件を表示';
+  }
+
+  @override
+  String get locale_language => '言語';
+
+  @override
+  String get locale_system => 'システムに従う';
+
+  @override
+  String get locale_japanese => '日本語';
+
+  @override
+  String get locale_english => 'English';
+
+  @override
+  String get mode_single => '1曲リピート';
+
+  @override
+  String get mode_loop => '全曲リピート';
+
+  @override
+  String get mode_sequence => '順次再生';
+
+  @override
+  String get plbulk_edit => '編集';
+
+  @override
+  String get plbulk_done => '完了';
+
+  @override
+  String get plbulk_selectAll => '全選択';
+
+  @override
+  String plbulk_selectedCount(Object count) {
+    return '$count件選択中';
+  }
+
+  @override
+  String get plbulk_deleteTitle => 'プレイリストから削除';
+
+  @override
+  String plbulk_deleteConfirm(Object count) {
+    return '選択した$count件をプレイリストから削除しますか？';
+  }
+
+  @override
+  String plbulk_deleteSuccess(Object count) {
+    return '$count件を削除しました';
+  }
+
+  @override
+  String get plbulk_deleteFailed => '削除に失敗しました';
+
+  @override
+  String plbulk_deleteWithCount(Object count) {
+    return '削除（$count件）';
+  }
+
+  @override
+  String get rating_title => '作品を評価';
+
+  @override
+  String get rating_clear => '評価を解除';
+
+  @override
+  String get dl_noAudio => '保存できる音声ファイルがありません';
+
+  @override
+  String dl_partial(Object failed, Object success) {
+    return '$success件保存完了、$failed件失敗しました';
+  }
+
+  @override
+  String dl_allFailed(Object failed) {
+    return '$failed件の保存に失敗しました';
+  }
+
+  @override
+  String get dl_retry => '失敗分を再試行';
+
+  @override
+  String get sortx_recommendOrder => 'おすすめ順';
+
+  @override
+  String get sortx_popularOrder => '人気順';
+
+  @override
+  String get hist_clearAll => '履歴をすべて削除';
+
+  @override
+  String get hist_noAudio => '再生できる音声ファイルがありません';
+
+  @override
+  String mark_saveTarget(Object name) {
+    return '保存先: $name';
+  }
+
+  @override
+  String get offline_available => 'オフライン可';
+
+  @override
+  String get stats_title => '再生統計';
+
+  @override
+  String get stats_totalPlays => '履歴内件数';
+
+  @override
+  String get stats_uniqueWorks => '再生作品数';
+
+  @override
+  String get stats_activeDays => '記録日数';
+
+  @override
+  String get stats_favoriteHour => 'よく聴く時間帯';
+
+  @override
+  String get stats_recentWeek => '直近7日の再生';
+
+  @override
+  String get stats_recentPlays => '最近の再生';
+
+  @override
+  String get stats_noData => 'まだ再生履歴がありません';
+
+  @override
+  String stats_hourValue(Object hour) {
+    return '$hour時台';
+  }
+
+  @override
+  String get stats_noFavoriteHour => 'データなし';
+
+  @override
+  String get lyric_specifyManually => '手動で指定';
+
+  @override
+  String get lyric_manualTitle => '字幕を手動で指定';
+
+  @override
+  String get lyric_urlHint => '字幕URLを入力（.lrc / .vtt）';
+
+  @override
+  String get lyric_load => '読み込む';
+
+  @override
+  String get lyric_emptyUrl => 'URLを入力してください';
+
+  @override
+  String get lyric_invalidUrl => '有効なhttp(s) URLを入力してください';
+
+  @override
+  String get lyric_unsupportedFormat => '対応形式は .lrc / .vtt です';
+
+  @override
+  String get lyric_fileList => '同じフォルダの字幕ファイル';
+
+  @override
+  String get lyric_noCandidates => '同じフォルダに字幕ファイルがありません';
+
+  @override
+  String lyric_loadFailed(Object error) {
+    return '字幕の読み込みに失敗しました: $error';
+  }
+
+  @override
+  String get backupTitle => 'バックアップ';
+
+  @override
+  String get backupDescription => '設定・履歴・評価をJSONで保存・復元します';
+
+  @override
+  String get backupExport => 'エクスポート（ファイル保存）';
+
+  @override
+  String get backupExportDone => 'バックアップを保存しました';
+
+  @override
+  String backupExportFailed(Object error) {
+    return 'エクスポートに失敗しました: $error';
+  }
+
+  @override
+  String get backupImportFile => 'インポート（ファイルから）';
+
+  @override
+  String get backupImportClipboard => 'インポート（クリップボードから）';
+
+  @override
+  String get backupImportDone => 'バックアップを復元しました';
+
+  @override
+  String backupImportFailed(Object error) {
+    return 'インポートに失敗しました: $error';
+  }
+
+  @override
+  String get backupFileNotFound => 'バックアップファイルが見つかりません';
+
+  @override
+  String get backupClipboardTitle => 'クリップボードからインポート';
+
+  @override
+  String get backupClipboardHint => 'バックアップJSONを貼り付け';
+
+  @override
+  String get widget_resumeTitle => '続きから再生';
+
+  @override
+  String get widget_resumeSubtitle => '前回の続きから再生';
+
+  @override
+  String get widget_resumeEmpty => '続きから再生できる作品がありません';
 }

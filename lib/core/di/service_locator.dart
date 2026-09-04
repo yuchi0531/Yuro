@@ -18,11 +18,13 @@ import '../audio/events/playback_event_hub.dart';
 import '../history/search_history_repository.dart';
 import '../history/playback_history_repository.dart';
 import '../../core/theme/theme_controller.dart';
+import '../../core/locale/locale_controller.dart';
 import '../../core/platform/i_lyric_overlay_controller.dart';
 import '../../core/platform/lyric_overlay_controller.dart';
 import '../../core/platform/lyric_overlay_manager.dart';
 import '../../core/platform/wakelock_controller.dart';
 import '../filter/blocklist_repository.dart';
+import '../rating/rating_repository.dart';
 
 final getIt = GetIt.instance;
 
@@ -103,12 +105,22 @@ Future<void> setupServiceLocator() async {
     () => ThemeController(prefs),
   );
 
+  // 注册语言控制器
+  getIt.registerLazySingleton<LocaleController>(
+    () => LocaleController(prefs),
+  );
+
   // 注册 WakeLockController
   getIt.registerLazySingleton(() => WakeLockController(prefs));
 
   // 注册 BlocklistRepository
   getIt.registerLazySingleton<BlocklistRepository>(
     () => BlocklistRepository(prefs),
+  );
+
+  // 注册 RatingRepository（ローカル評価）
+  getIt.registerLazySingleton<RatingRepository>(
+    () => RatingRepository(prefs),
   );
 }
 

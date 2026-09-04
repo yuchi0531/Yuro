@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:asmrapp/data/models/auth/auth_resp/auth_resp.dart';
 import 'package:asmrapp/data/services/auth_service.dart';
 import 'package:asmrapp/data/repositories/auth_repository.dart';
+import 'package:asmrapp/utils/api_error_utils.dart';
 import 'package:asmrapp/utils/logger.dart';
 
 class AuthViewModel extends ChangeNotifier {
@@ -22,7 +23,7 @@ class AuthViewModel extends ChangeNotifier {
   Future<void> _loadSavedAuth() async {
     _authData = await _authRepository.getAuthData();
     if (_authData != null) {
-      AppLogger.info('加载保存的认证数据: ${_authData?.user?.name}');
+      AppLogger.debug('加载保存的认证数据: ${_authData?.user?.name}');
     }
     notifyListeners();
   }
@@ -35,25 +36,17 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      AppLogger.info('AuthViewModel: 开始登录流程');
+      AppLogger.debug('AuthViewModel: 开始登录流程');
       _authData = await _authService.login(name, password);
-      
+
       // 保存认证数据
       await _authRepository.saveAuthData(_authData!);
-      
-      AppLogger.info('''
-登录成功，完整数据:
-- token: ${_authData?.token}
-- loggedIn: ${_authData?.user?.loggedIn}
-- name: ${_authData?.user?.name}
-- group: ${_authData?.user?.group}
-- email: ${_authData?.user?.email}
-- recommenderUuid: ${_authData?.user?.recommenderUuid}
-      ''');
+
+      AppLogger.debug('登录成功: ${_authData?.user?.name}');
 
     } catch (e) {
       AppLogger.error('AuthViewModel: 登录失败', e);
-      _error = e.toString();
+      _error = userFriendlyApiError(e);
       _authData = null;
     } finally {
       _isLoading = false;
@@ -62,14 +55,8 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    AppLogger.info('AuthViewModel: 执行登出');
-    AppLogger.info('''
-登出用户信息:
-- name: ${_authData?.user?.name}
-- group: ${_authData?.user?.group}
-- token: ${_authData?.token}
-    ''');
-    
+    AppLogger.debug('AuthViewModel: 执行登出');
+
     await _authRepository.clearAuthData();
     _authData = null;
     notifyListeners();
@@ -87,7 +74,7 @@ class AuthViewModel extends ChangeNotifier {
   Future<void> loadSavedAuth() async {
     _authData = await _authRepository.getAuthData();
     if (_authData != null) {
-      AppLogger.info('加载保存的认证数据: ${_authData?.user?.name}');
+      AppLogger.debug('加载保存的认证数据: ${_authData?.user?.name}');
     }
     notifyListeners();
   }

@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:asmrapp/data/models/works/work.dart';
-import 'package:asmrapp/data/models/works/pagination.dart';
+import 'package:asmrapp/data/models/works/work.dart';import 'package:asmrapp/data/models/works/pagination.dart';
 import 'package:asmrapp/data/services/api_service.dart';
 import 'package:asmrapp/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:asmrapp/utils/api_error_utils.dart';
@@ -8,6 +7,7 @@ import 'package:asmrapp/utils/logger.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:asmrapp/core/filter/blocklist_repository.dart';
+import 'package:asmrapp/widgets/filter/work_sort.dart';
 
 class RecommendViewModel extends ChangeNotifier {
   static const _subtitleFilterKey = 'subtitle_filter'; // 与 PopularViewModel 使用相同的 key 实现全局共享
@@ -20,19 +20,30 @@ class RecommendViewModel extends ChangeNotifier {
   int _currentPage = 1;
   bool _hasSubtitle = false;
   bool _filterPanelExpanded = false;
+  String _order = WorkSort.defaultOrder;
+  String _sort = 'desc';
 
-  RecommendViewModel(this._authViewModel) : _apiService = GetIt.I<ApiService>() {
-    _loadFilterState();
+  RecommendViewModel(this._authViewModel) : _apiService = GetIt.I<ApiService>();
+
+  Future<void>? _filterLoadFuture;
+
+  /// 初期化エントリポイント。フィルタ復元のみ行う（fetchなし）。
+  /// 初回fetchは呼び出し側（RecommendContentのloadRecommendations）に一本化し、
+  /// ここでfetchすると起動時二重fetchになるため行わない。
+  /// _ensureFilterLoadedの単一flightにより、多重・並行呼び出しでも復元は1回のみ。
+  Future<void> onInit() => _ensureFilterLoaded();
+
+  // 単一flightでフィルタ状態を復元する（多重・並行呼び出しでも1回のみ実行）。
+  Future<void> _ensureFilterLoaded() {
+    return _filterLoadFuture ??= _loadFilterState();
   }
 
-  // 加载筛选状态
+  // 加载筛选状态（fetchは行わない。初回fetchはloadPageが担う）
   Future<void> _loadFilterState() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       _hasSubtitle = prefs.getBool(_subtitleFilterKey) ?? false;
       notifyListeners();
-      // 首次加载时应用筛选状态
-      loadRecommendations(refresh: true);
     } catch (e) {
       AppLogger.error('加载筛选状态失败', e);
     }
@@ -59,6 +70,8 @@ class RecommendViewModel extends ChangeNotifier {
           : null;
   bool get hasSubtitle => _hasSubtitle;
   bool get filterPanelExpanded => _filterPanelExpanded;
+  String get order => _order;
+  String get sort => _sort;
 
   Pagination? get pagination => _pagination;
 
@@ -68,6 +81,16 @@ class RecommendViewModel extends ChangeNotifier {
     _saveFilterState(); // 保存状态
     notifyListeners();
     loadRecommendations(refresh: true); // 刷新列表
+  }
+
+  /// 排序变更（SearchViewModel.setOrderと同 signature）。
+  /// recommender系APIはorder/sort未対応のため、再取得後にクライアント側で整列する。
+  void setOrder(String order, String sort) {
+    if (_order == order && _sort == sort) return;
+    _order = order;
+    _sort = sort;
+    notifyListeners();
+    loadRecommendations(refresh: true);
   }
 
   void toggleFilterPanel() {
@@ -83,7 +106,11 @@ class RecommendViewModel extends ChangeNotifier {
   }
 
   /// 加载指定页面的数据
+  /// 先 await _ensureFilterLoaded() でフィルタ復元を待つため、
+  /// RecommendContent側の初回loadRecommendationsが復元前に走っても
+  /// 正しいhasSubtitleで1回だけfetchされる（単一flight＋_isLoadingガード）。
   Future<void> loadPage(int page) async {
+    await _ensureFilterLoaded();
     if (_isLoading) return;
     if (page < 1 || (totalPages != null && page > totalPages!)) return;
     
@@ -105,7 +132,11 @@ class RecommendViewModel extends ChangeNotifier {
         page: page,
         hasSubtitle: _hasSubtitle, // 添加字幕筛选参数
       );
-      _works = await GetIt.I<BlocklistRepository>().filterWorks(response.works);
+      _works = WorkSort.apply(
+        await GetIt.I<BlocklistRepository>().filterWorks(response.works),
+        _order,
+        _sort,
+      );
       _pagination = response.pagination;
       _currentPage = page;
       AppLogger.info('第$page页推荐列表加载成功: ${response.works.length}个作品');
@@ -119,6 +150,7 @@ class RecommendViewModel extends ChangeNotifier {
   }
 
   /// 加载推荐列表(用于初始加载和刷新)
+  /// 実fetchはloadPageに一本化（loadPage内でフィルタ復元をawait）。
   Future<void> loadRecommendations({bool refresh = false}) async {
     await loadPage(1);
   }

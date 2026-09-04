@@ -17,10 +17,17 @@ class SubtitleCacheManager {
     ),
   );
 
-  /// 获取缓存的字幕内容
+  /// 获取缓存的字幕内容（参照のみ: miss 時にネットワーク取得しない）
+  ///
+  /// ネットワーク取得と保存は [SubtitleLoader] が担い、
+  /// 本クラスはキャッシュの読み書きのみを担当する。
   static Future<String?> getCachedContent(String url) async {
     try {
-      final file = await instance.getSingleFile(url);
+      final fileInfo = await instance.getFileFromCache(url);
+      final file = fileInfo?.file;
+      if (file == null || !await file.exists()) {
+        return null;
+      }
       AppLogger.debug('使用字幕缓存: $url');
       return await file.readAsString();
     } catch (e) {

@@ -9,7 +9,19 @@ import 'package:asmrapp/core/subtitle/parsers/subtitle_parser_factory.dart';
 import 'package:asmrapp/core/subtitle/cache/subtitle_cache_manager.dart';
 
 class SubtitleLoader {
-  final _dio = Dio();
+  static const Duration _connectTimeout = Duration(seconds: 10);
+  static const Duration _receiveTimeout = Duration(seconds: 15);
+  // 字幕テキストとして扱える上限（1 MiB）。通常の lrc/vtt は数十KB のため十分。
+  static const int _maxSubtitleBytes = 1024 * 1024;
+
+  final _dio = Dio(
+    BaseOptions(
+      connectTimeout: _connectTimeout,
+      receiveTimeout: _receiveTimeout,
+      sendTimeout: _connectTimeout,
+      responseType: ResponseType.plain,
+    ),
+  );
 
   // 查找字幕文件
   Child? findSubtitleFile(Child audioFile, Files files) {
@@ -50,19 +62,26 @@ class SubtitleLoader {
 
       // 缓存未命中，从网络加载
       AppLogger.debug('从网络加载字幕: $url');
-      final response = await _dio.get(url);
+      final response = await _dio.get<String>(
+        url,
+        options: Options(responseType: ResponseType.plain),
+      );
       AppLogger.debug('字幕文件下载状态: ${response.statusCode}');
-      
+
       if (response.statusCode == 200) {
-        final content = response.data as String;
-        
+        final content = response.data ?? '';
+        _checkContentSize(content);
+
         // 保存到缓存
         await SubtitleCacheManager.cacheContent(url, content);
-        
+
         return _parseSubtitleContent(content);
       } else {
         throw Exception('字幕のダウンロードに失敗しました: ${response.statusCode}');
       }
+    } on DioException catch (e) {
+      AppLogger.debug('字幕下载失败(Dio): ${e.type} $e');
+      throw Exception('字幕のダウンロードに失敗しました: ${e.type}');
     } catch (e) {
       AppLogger.debug('字幕加载失败: $e');
       rethrow;
@@ -70,6 +89,13 @@ class SubtitleLoader {
   }
 
   // 新增: 解析字幕内容的私有方法
+  void _checkContentSize(String content) {
+    // ResponseType.plain でも巨大ボディはメモリ圧迫になるため上限で拒否する。
+    if (content.length > _maxSubtitleBytes) {
+      throw Exception('字幕ファイルが大きすぎます');
+    }
+  }
+
   SubtitleList? _parseSubtitleContent(String content) {
     AppLogger.debug('字幕文件内容预览: ${content.substring(0, content.length > 100 ? 100 : content.length)}...');
     

@@ -56,4 +56,97 @@ class PlaylistWorksViewModel extends ChangeNotifier {
   }
 
   Future<void> refresh() => loadWorks(page: 1);
+
+  // ---- 一括操作（複数選択削除）用状態 ----
+  bool _editMode = false;
+  final Set<int> _selectedIds = {};
+  bool _isDeleting = false;
+
+  bool get editMode => _editMode;
+  Set<int> get selectedIds => Set.unmodifiable(_selectedIds);
+  int get selectedCount => _selectedIds.length;
+  bool get isDeleting => _isDeleting;
+
+  bool isSelected(Work work) =>
+      work.id != null && _selectedIds.contains(work.id);
+
+  void enterEditMode({Work? initial}) {
+    _editMode = true;
+    _selectedIds.clear();
+    if (initial?.id != null) _selectedIds.add(initial!.id!);
+    notifyListeners();
+  }
+
+  void exitEditMode() {
+    _editMode = false;
+    _selectedIds.clear();
+    notifyListeners();
+  }
+
+  void toggleSelection(Work work) {
+    final id = work.id;
+    if (id == null) return;
+    if (!_editMode) {
+      _editMode = true;
+      _selectedIds.clear();
+    }
+    if (_selectedIds.contains(id)) {
+      _selectedIds.remove(id);
+    } else {
+      _selectedIds.add(id);
+    }
+    notifyListeners();
+  }
+
+  void selectAll() {
+    for (final w in _works) {
+      if (w.id != null) _selectedIds.add(w.id!);
+    }
+    notifyListeners();
+  }
+
+  void clearSelection() {
+    _selectedIds.clear();
+    notifyListeners();
+  }
+
+  /// 選択中の作品をプレイリストから削除する。
+  /// 成功した分はローカルリストから除去する（NGフィルタ済みリストを維持）。
+  /// すべて成功したら true、一部/全部失敗したら false を返す。
+  Future<bool> removeSelectedWorks() async {
+    if (_isDeleting || _selectedIds.isEmpty || playlist.id == null) {
+      return false;
+    }
+    _isDeleting = true;
+    _error = null;
+    notifyListeners();
+
+    final ids = _selectedIds.toList();
+    final succeeded = <int>[];
+    Object? lastError;
+    for (final id in ids) {
+      try {
+        await _apiService.removeWorkFromPlaylist(
+          playlistId: playlist.id!,
+          workId: id.toString(),
+        );
+        succeeded.add(id);
+      } catch (e) {
+        AppLogger.error('プレイリストからの削除に失敗: workId=$id', e);
+        lastError = e;
+      }
+    }
+
+    if (succeeded.isNotEmpty) {
+      _works = _works.where((w) => !succeeded.contains(w.id)).toList();
+      _selectedIds.removeAll(succeeded);
+    }
+    if (succeeded.length < ids.length) {
+      _error = lastError != null ? userFriendlyApiError(lastError) : '削除に失敗しました';
+    }
+    _isDeleting = false;
+    if (_selectedIds.isEmpty) _editMode = false;
+    notifyListeners();
+    return succeeded.length == ids.length;
+  }
 }

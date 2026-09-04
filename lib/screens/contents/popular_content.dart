@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:asmrapp/l10n/app_localizations.dart';
 import 'package:asmrapp/presentation/viewmodels/popular_viewmodel.dart';
 import 'package:asmrapp/presentation/layouts/work_layout_strategy.dart';
 import 'package:asmrapp/widgets/work_grid/enhanced_work_grid_view.dart';
@@ -72,6 +73,11 @@ class _PopularContentState extends State<PopularContent> with AutomaticKeepAlive
                 child: FilterWithKeyword(
                   hasSubtitle: viewModel.hasSubtitle,
                   onSubtitleChanged: (_) => viewModel.toggleSubtitleFilter(),
+                  currentOrder: viewModel.order,
+                  currentSort: viewModel.sort,
+                  onSortSelected: viewModel.setOrder,
+                  defaultOrderLabel:
+                      AppLocalizations.of(context).sortx_popularOrder,
                 ),
               ),
             ),

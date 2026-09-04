@@ -5,7 +5,6 @@ import 'package:asmrapp/data/models/works/work.dart';
 import 'package:asmrapp/presentation/viewmodels/similar_works_viewmodel.dart';
 import 'package:asmrapp/widgets/work_grid_view.dart';
 import 'package:asmrapp/presentation/layouts/work_layout_strategy.dart';
-import 'package:asmrapp/widgets/pagination_controls.dart';
 import 'package:asmrapp/l10n/app_localizations.dart';
 
 class SimilarWorksScreen extends StatefulWidget {
@@ -40,20 +39,16 @@ class _SimilarWorksScreenState extends State<SimilarWorksScreen> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels != _scrollController.position.minScrollExtent) {
+    if (!_scrollController.hasClients) return;
+    if (_scrollController.position.pixels !=
+        _scrollController.position.minScrollExtent) {
       if (_viewModel.filterPanelExpanded) {
         _viewModel.closeFilterPanel();
       }
     }
-  }
-
-  void _scrollToTop() {
-    if (_scrollController.hasClients) {
-      _scrollController.animateTo(
-        0,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 400) {
+      _viewModel.loadMore();
     }
   }
 
@@ -88,14 +83,30 @@ class _SimilarWorksScreenState extends State<SimilarWorksScreen> {
                         layoutStrategy: _layoutStrategy,
                         scrollController: _scrollController,
                         bottomWidget: viewModel.works.isNotEmpty
-                            ? PaginationControls(
-                                currentPage: viewModel.currentPage,
-                                totalPages: viewModel.totalPages ?? 1,
-                                onPageChanged: (page) {
-                                  viewModel.loadPage(page);
-                                  _scrollToTop();
-                                },
-                                isLoading: viewModel.isLoading,
+                            ? Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 16),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (viewModel.isLoadingMore)
+                                      const Padding(
+                                        padding: EdgeInsets.only(bottom: 8),
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    Text(
+                                      AppLocalizations.of(context)
+                                          .searchResultCount(
+                                        viewModel.works.length,
+                                        viewModel.totalCount ??
+                                            viewModel.works.length,
+                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ],
+                                ),
                               )
                             : null,
                       ),

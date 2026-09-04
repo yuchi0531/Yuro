@@ -5,6 +5,22 @@ import 'dart:convert';
 import 'package:just_audio/just_audio.dart';
 import 'package:asmrapp/utils/logger.dart';
 
+/// prefetchFiles の結果。成功件数と失敗した URL の一覧を保持する。
+class PrefetchResult {
+  final int succeeded;
+  final List<String> failedUrls;
+
+  const PrefetchResult({
+    required this.succeeded,
+    required this.failedUrls,
+  });
+
+  int get failed => failedUrls.length;
+  int get total => succeeded + failed;
+  bool get isAllSuccess => failedUrls.isEmpty;
+  bool get isAllFailure => succeeded == 0 && failedUrls.isNotEmpty;
+}
+
 /// 音频缓存管理器
 /// 负责管理音频文件的缓存,对外隐藏具体的缓存实现
 class AudioCacheManager {
@@ -37,21 +53,66 @@ class AudioCacheManager {
   }
 
   /// 音声ファイルを事前にダウンロード（キャッシュ）する
-  /// 既存の createAudioSource と同じキャッシュ機構を利用し、個別の失敗は無視して続行する。
+  /// 既存の createAudioSource と同じキャッシュ機構を利用し、個別の失敗は
+  /// 収集して [PrefetchResult] として返す（throw はしない）。
   /// [onProgress] は (downloaded, total) を引数に呼ばれる。
-  static Future<void> prefetchFiles(
+  static Future<PrefetchResult> prefetchFiles(
     List<String> urls, {
     void Function(int downloaded, int total)? onProgress,
   }) async {
+    final failedUrls = <String>[];
+    var succeeded = 0;
     for (var i = 0; i < urls.length; i++) {
       final url = urls[i];
       try {
         await _prefetchUrl(url);
+        succeeded++;
       } catch (e) {
-        // 個別失敗は無視して続行
+        // 個別失敗は記録して続行
+        failedUrls.add(url);
         AppLogger.error('音声ファイルの事前キャッシュに失敗: $url', e);
       }
       onProgress?.call(i + 1, urls.length);
+    }
+    return PrefetchResult(succeeded: succeeded, failedUrls: failedUrls);
+  }
+
+  /// 単一の音声 URL がキャッシュ済み（オフライン再生可能）かを判定する。
+  /// ディレクトリ走査は行わず、対応するキャッシュファイルの存在＋有効期限のみ見る。
+  static Future<bool> isUrlCached(String url) async {
+    try {
+      final cacheFile = await _getCacheFile(url);
+      return _isCacheValidReadOnly(cacheFile);
+    } catch (e) {
+      AppLogger.error('キャッシュ有無の判定に失敗: $url', e);
+      return false;
+    }
+  }
+
+  /// 作品の音声 URL 群がキャッシュ済みかを判定する。
+  /// [requireAll] が true（既定）の場合は全 URL が有効なときのみ true、
+  /// false の場合は 1 件でも有効なら true。空リストは false。
+  /// 判定は各ファイルの存在チェックのみで、短絡評価により早期に打ち切る。
+  static Future<bool> isWorkCached(
+    List<String> audioUrls, {
+    bool requireAll = true,
+  }) async {
+    if (audioUrls.isEmpty) return false;
+    try {
+      if (requireAll) {
+        for (final url in audioUrls) {
+          if (!await isUrlCached(url)) return false;
+        }
+        return true;
+      } else {
+        for (final url in audioUrls) {
+          if (await isUrlCached(url)) return true;
+        }
+        return false;
+      }
+    } catch (e) {
+      AppLogger.error('作品キャッシュ有無の判定に失敗', e);
+      return false;
     }
   }
 
@@ -169,6 +230,18 @@ class AudioCacheManager {
       return true;
     } catch (e) {
       AppLogger.error('[$fileName] 检查缓存有效性失败', e);
+      return false;
+    }
+  }
+
+  /// キャッシュ有無の問い合わせ用。有効期限切れでも削除などの副作用を持たない。
+  static Future<bool> _isCacheValidReadOnly(File cacheFile) async {
+    if (!await cacheFile.exists()) return false;
+    try {
+      final stat = await cacheFile.stat();
+      return DateTime.now().difference(stat.modified) <= _cacheExpiration;
+    } catch (e) {
+      AppLogger.error('キャッシュ有無の判定に失敗', e);
       return false;
     }
   }

@@ -12,7 +12,7 @@ class AuthService {
 
   Future<AuthResp> login(String name, String password) async {
     try {
-      AppLogger.info('开始登录请求: name=$name');
+      AppLogger.debug('开始登录请求');
       final response = await _dio.post('/auth/me', 
         data: {
           'name': name,
@@ -20,23 +20,21 @@ class AuthService {
         },
       );
 
-      AppLogger.info('收到登录响应: statusCode=${response.statusCode}');
-      AppLogger.info('响应数据: ${response.data}');
+      AppLogger.debug('收到登录响应: statusCode=${response.statusCode}');
 
       if (response.statusCode == 200) {
         final authResp = AuthResp.fromJson(response.data);
-        AppLogger.info('登录成功: username=${authResp.user?.name}, group=${authResp.user?.group}');
+        AppLogger.debug('登录成功');
         return authResp;
       }
 
       throw Exception('ログインに失敗しました: ${response.statusCode}');
     } on DioException catch (e) {
       AppLogger.error('登录请求失败', e);
-      AppLogger.error('错误详情: ${e.response?.data}');
-      throw Exception('ネットワークリクエストに失敗しました: ${e.message}');
+      rethrow;
     } catch (e) {
       AppLogger.error('登录失败', e);
-      throw Exception('ログインに失敗しました: $e');
+      rethrow;
     }
   }
 } 

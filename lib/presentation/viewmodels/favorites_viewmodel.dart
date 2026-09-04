@@ -25,6 +25,12 @@ class FavoritesViewModel extends ChangeNotifier {
       _pagination?.totalCount != null && _pagination?.pageSize != null
           ? (_pagination!.totalCount! / _pagination!.pageSize!).ceil()
           : null;
+  int? get totalCount => _pagination?.totalCount;
+
+  bool get hasMore => totalPages == null || _currentPage < totalPages!;
+
+  bool _isLoadingMore = false;
+  bool get isLoadingMore => _isLoadingMore;
 
   /// 加载指定页面的数据
   Future<void> loadPage(int page) async {
@@ -32,6 +38,7 @@ class FavoritesViewModel extends ChangeNotifier {
     if (page < 1 || (totalPages != null && page > totalPages!)) return;
 
     _isLoading = true;
+    _isLoadingMore = false;
     _error = null;
     notifyListeners();
 
@@ -53,5 +60,29 @@ class FavoritesViewModel extends ChangeNotifier {
   /// 加载收藏列表(用于初始加载和刷新)
   Future<void> loadFavorites({bool refresh = false}) async {
     await loadPage(1);
+  }
+
+  /// 次ページを追加読み込み（無限スクロール用）
+  Future<void> loadMore() async {
+    if (!hasMore || _isLoading || _isLoadingMore) return;
+
+    _isLoadingMore = true;
+    notifyListeners();
+
+    try {
+      final nextPage = _currentPage + 1;
+      final response = await _apiService.getFavorites(page: nextPage);
+      final filtered =
+          await GetIt.I<BlocklistRepository>().filterWorks(response.works);
+      _works = [..._works, ...filtered];
+      _pagination = response.pagination;
+      _currentPage = nextPage;
+      AppLogger.info('追加読み込み成功: ${response.works.length}个作品');
+    } catch (e) {
+      AppLogger.error('追加読み込み失敗', e);
+    } finally {
+      _isLoadingMore = false;
+      notifyListeners();
+    }
   }
 } 

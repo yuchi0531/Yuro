@@ -466,4 +466,227 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rating => 'Rating';
+
+  @override
+  String get sortRatingAsc => 'Rating (low to high)';
+
+  @override
+  String get sortReviewCountAsc => 'Reviews (low to high)';
+
+  @override
+  String searchResultCount(Object shown, Object total) {
+    return 'Showing $shown of $total';
+  }
+
+  @override
+  String get locale_language => 'Language';
+
+  @override
+  String get locale_system => 'Follow system';
+
+  @override
+  String get locale_japanese => '日本語';
+
+  @override
+  String get locale_english => 'English';
+
+  @override
+  String get mode_single => 'Repeat one';
+
+  @override
+  String get mode_loop => 'Repeat all';
+
+  @override
+  String get mode_sequence => 'Play in order';
+
+  @override
+  String get plbulk_edit => 'Edit';
+
+  @override
+  String get plbulk_done => 'Done';
+
+  @override
+  String get plbulk_selectAll => 'Select all';
+
+  @override
+  String plbulk_selectedCount(Object count) {
+    return '$count selected';
+  }
+
+  @override
+  String get plbulk_deleteTitle => 'Remove from playlist';
+
+  @override
+  String plbulk_deleteConfirm(Object count) {
+    return 'Remove $count selected work(s) from the playlist?';
+  }
+
+  @override
+  String plbulk_deleteSuccess(Object count) {
+    return 'Removed $count work(s)';
+  }
+
+  @override
+  String get plbulk_deleteFailed => 'Failed to remove';
+
+  @override
+  String plbulk_deleteWithCount(Object count) {
+    return 'Delete ($count)';
+  }
+
+  @override
+  String get rating_title => 'Rate this work';
+
+  @override
+  String get rating_clear => 'Clear rating';
+
+  @override
+  String get dl_noAudio => 'No downloadable audio files found';
+
+  @override
+  String dl_partial(Object failed, Object success) {
+    return 'Saved $success, failed $failed';
+  }
+
+  @override
+  String dl_allFailed(Object failed) {
+    return 'Failed to save $failed file(s)';
+  }
+
+  @override
+  String get dl_retry => 'Retry failed';
+
+  @override
+  String get sortx_recommendOrder => 'Recommended order';
+
+  @override
+  String get sortx_popularOrder => 'Most popular';
+
+  @override
+  String get hist_clearAll => 'Clear all history';
+
+  @override
+  String get hist_noAudio => 'No playable audio files found';
+
+  @override
+  String mark_saveTarget(Object name) {
+    return 'Save to: $name';
+  }
+
+  @override
+  String get offline_available => 'Available offline';
+
+  @override
+  String get stats_title => 'Playback stats';
+
+  @override
+  String get stats_totalPlays => 'History entries';
+
+  @override
+  String get stats_uniqueWorks => 'Unique works';
+
+  @override
+  String get stats_activeDays => 'Active days';
+
+  @override
+  String get stats_favoriteHour => 'Favorite hour';
+
+  @override
+  String get stats_recentWeek => 'Last 7 days';
+
+  @override
+  String get stats_recentPlays => 'Recent plays';
+
+  @override
+  String get stats_noData => 'No playback history yet';
+
+  @override
+  String stats_hourValue(Object hour) {
+    return '$hour:00';
+  }
+
+  @override
+  String get stats_noFavoriteHour => 'No data';
+
+  @override
+  String get lyric_specifyManually => 'Specify manually';
+
+  @override
+  String get lyric_manualTitle => 'Specify subtitles manually';
+
+  @override
+  String get lyric_urlHint => 'Enter subtitle URL (.lrc / .vtt)';
+
+  @override
+  String get lyric_load => 'Load';
+
+  @override
+  String get lyric_emptyUrl => 'Please enter a URL';
+
+  @override
+  String get lyric_invalidUrl => 'Enter a valid http(s) URL';
+
+  @override
+  String get lyric_unsupportedFormat => 'Supported formats: .lrc / .vtt';
+
+  @override
+  String get lyric_fileList => 'Subtitle files in the same folder';
+
+  @override
+  String get lyric_noCandidates => 'No subtitle files in the same folder';
+
+  @override
+  String lyric_loadFailed(Object error) {
+    return 'Failed to load subtitles: $error';
+  }
+
+  @override
+  String get backupTitle => 'Backup';
+
+  @override
+  String get backupDescription =>
+      'Save and restore settings, history, and ratings as JSON';
+
+  @override
+  String get backupExport => 'Export (save file)';
+
+  @override
+  String get backupExportDone => 'Backup saved';
+
+  @override
+  String backupExportFailed(Object error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String get backupImportFile => 'Import (from file)';
+
+  @override
+  String get backupImportClipboard => 'Import (from clipboard)';
+
+  @override
+  String get backupImportDone => 'Backup restored';
+
+  @override
+  String backupImportFailed(Object error) {
+    return 'Import failed: $error';
+  }
+
+  @override
+  String get backupFileNotFound => 'Backup file not found';
+
+  @override
+  String get backupClipboardTitle => 'Import from clipboard';
+
+  @override
+  String get backupClipboardHint => 'Paste backup JSON';
+
+  @override
+  String get widget_resumeTitle => 'Resume playback';
+
+  @override
+  String get widget_resumeSubtitle => 'Continue from where you left off';
+
+  @override
+  String get widget_resumeEmpty => 'Nothing to resume yet';
 }

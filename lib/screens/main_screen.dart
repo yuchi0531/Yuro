@@ -13,6 +13,9 @@ import 'package:asmrapp/presentation/viewmodels/recommend_viewmodel.dart';
 import 'package:asmrapp/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:asmrapp/presentation/viewmodels/playlists_viewmodel.dart';
 import 'package:asmrapp/l10n/app_localizations.dart';
+import 'package:asmrapp/core/audio/i_audio_player_service.dart';
+import 'package:asmrapp/core/di/service_locator.dart';
+import 'package:asmrapp/core/shortcuts/app_shortcuts.dart';
 
 /// MainScreen 是应用的主界面，负责管理底部导航栏和对应的内容页面。
 /// 它采用了集中式的状态管理架构，所有子页面的 ViewModel 都在这里初始化和提供。
@@ -60,6 +63,28 @@ class _MainScreenState extends State<MainScreen> {
       Provider.of<AuthViewModel>(context, listen: false),
     );
     _playlistsViewModel = PlaylistsViewModel();
+    // アプリショートカット「続きから再生」の起動を受け付ける
+    WidgetsBinding.instance.addPostFrameCallback((_) => _handleShortcutLaunch());
+  }
+
+  Future<void> _handleShortcutLaunch() async {
+    if (!mounted) return;
+    AppShortcuts.listen((action) => _runShortcutAction(action));
+    await _runShortcutAction(await AppShortcuts.consumeInitialAction());
+  }
+
+  Future<void> _runShortcutAction(String? action) async {
+    if (action != AppShortcuts.actionResume || !mounted) return;
+    final resumed = await AppShortcuts.handleAction(
+      action,
+      getIt<IAudioPlayerService>(),
+    );
+    if (!mounted || resumed) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).widget_resumeEmpty),
+      ),
+    );
   }
 
   void _onPageChanged(int index) {

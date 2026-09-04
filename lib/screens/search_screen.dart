@@ -5,7 +5,6 @@ import 'package:asmrapp/presentation/viewmodels/search_viewmodel.dart';
 import 'package:asmrapp/widgets/work_grid_view.dart';
 import 'package:asmrapp/presentation/layouts/work_layout_strategy.dart';
 import 'package:asmrapp/utils/logger.dart';
-import 'package:asmrapp/widgets/pagination_controls.dart';
 import 'package:asmrapp/core/history/search_history_repository.dart';
 import 'package:asmrapp/l10n/app_localizations.dart';
 
@@ -49,6 +48,7 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
   void initState() {
     super.initState();
     _searchController = TextEditingController(text: widget.initialKeyword);
+    _scrollController.addListener(_onScroll);
 
     // 検索履歴を読み込む
     _loadSearchHistory();
@@ -58,6 +58,24 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _onSearch();
       });
+    }
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 400) {
+      context.read<SearchViewModel>().loadMore();
+    }
+  }
+
+  void _scrollToTop() {
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
     }
   }
 
@@ -88,6 +106,7 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
     _searchController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -97,20 +116,17 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
     final keyword = _searchController.text.trim();
     if (keyword.isEmpty) return;
 
-    AppLogger.debug('执行搜索: $keyword');
+    // M9注: キーワード全文ログは出さない。Debug時のみ長さだけ記録する。
+    assert(() {
+      AppLogger.debug('执行搜索: length=${keyword.length}');
+      return true;
+    }());
     context.read<SearchViewModel>().search(keyword);
   }
 
-  void _onPageChanged(int page) async {
-    final viewModel = context.read<SearchViewModel>();
-    await viewModel.loadPage(page);
-    if (_scrollController.hasClients) {
-      _scrollController.animateTo(
-        0,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
-    }
+  void _onSortSelected(String order, String sort) {
+    context.read<SearchViewModel>().setOrder(order, sort);
+    _scrollToTop();
   }
 
   String _getOrderText(BuildContext context, String order, String sort) {
@@ -125,9 +141,11 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
       case 'price':
         return sort == 'desc' ? l10n.sortPriceDesc : l10n.sortPriceAsc;
       case 'rate_average_2dp':
-        return l10n.sortRatingDesc;
+        return sort == 'desc' ? l10n.sortRatingDesc : l10n.sortRatingAsc;
       case 'review_count':
-        return l10n.sortReviewCountDesc;
+        return sort == 'desc'
+            ? l10n.sortReviewCountDesc
+            : l10n.sortReviewCountAsc;
       case 'id':
         return sort == 'desc' ? l10n.sortIdDesc : l10n.sortIdAsc;
       case 'random':
@@ -135,6 +153,84 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
       default:
         return l10n.sort;
     }
+  }
+
+  void _showSortBottomSheet(
+      BuildContext context, SearchViewModel viewModel) {
+    final l10n = AppLocalizations.of(context);
+    final currentOrder = viewModel.order;
+    final currentSort = viewModel.sort;
+
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        void select(String order, String sort) {
+          Navigator.of(sheetContext).pop();
+          _onSortSelected(order, sort);
+        }
+
+        Widget directionChip(String order, String sort, String label) {
+          final selected =
+              currentOrder == order && currentSort == sort;
+          return FilterChip(
+            label: Text(label),
+            selected: selected,
+            onSelected: (_) => select(order, sort),
+          );
+        }
+
+        Widget sortRow(String title, String order) {
+          return ListTile(
+            title: Text(title),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                directionChip(order, 'asc', l10n.sortAsc),
+                const SizedBox(width: 8),
+                directionChip(order, 'desc', l10n.sortDesc),
+              ],
+            ),
+          );
+        }
+
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  l10n.sort,
+                  style: Theme.of(sheetContext).textTheme.titleMedium,
+                ),
+              ),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    sortRow(l10n.orderCreateDate, 'create_date'),
+                    sortRow(l10n.orderRelease, 'release'),
+                    sortRow(l10n.orderSales, 'dl_count'),
+                    sortRow(l10n.orderPrice, 'price'),
+                    sortRow(l10n.sortRating, 'rate_average_2dp'),
+                    sortRow(l10n.orderReviewCount, 'review_count'),
+                    sortRow(l10n.orderId, 'id'),
+                    ListTile(
+                      title: Text(l10n.sortRandom),
+                      trailing: currentOrder == 'random'
+                          ? const Icon(Icons.check)
+                          : null,
+                      onTap: () => select('random', 'desc'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -238,63 +334,17 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
                       const SizedBox(width: 8),
                       // 排序选项
                       Consumer<SearchViewModel>(
-                        builder: (context, viewModel, _) =>
-                            PopupMenuButton<(String, String)>(
+                        builder: (context, viewModel, _) => GestureDetector(
+                          onTap: () =>
+                              _showSortBottomSheet(context, viewModel),
                           child: Chip(
-                            label: Text(
-                                _getOrderText(context, viewModel.order, viewModel.sort)),
+                            label: Text(_getOrderText(
+                                context, viewModel.order, viewModel.sort)),
                             deleteIcon:
                                 const Icon(Icons.arrow_drop_down, size: 18),
-                            onDeleted: null,
+                            onDeleted: () =>
+                                _showSortBottomSheet(context, viewModel),
                           ),
-                          itemBuilder: (context) => [
-                            PopupMenuItem(
-                              value: ('create_date', 'desc'),
-                              child: Text(l10n.sortNewest),
-                            ),
-                            PopupMenuItem(
-                              value: ('release', 'desc'),
-                              child: Text(l10n.sortReleaseDesc),
-                            ),
-                            PopupMenuItem(
-                              value: ('release', 'asc'),
-                              child: Text(l10n.sortReleaseAsc),
-                            ),
-                            PopupMenuItem(
-                              value: ('dl_count', 'desc'),
-                              child: Text(l10n.sortSalesDesc),
-                            ),
-                            PopupMenuItem(
-                              value: ('price', 'asc'),
-                              child: Text(l10n.sortPriceAsc),
-                            ),
-                            PopupMenuItem(
-                              value: ('price', 'desc'),
-                              child: Text(l10n.sortPriceDesc),
-                            ),
-                            PopupMenuItem(
-                              value: ('rate_average_2dp', 'desc'),
-                              child: Text(l10n.sortRatingDesc),
-                            ),
-                            PopupMenuItem(
-                              value: ('review_count', 'desc'),
-                              child: Text(l10n.sortReviewCountDesc),
-                            ),
-                            PopupMenuItem(
-                              value: ('id', 'desc'),
-                              child: Text(l10n.sortIdDesc),
-                            ),
-                            PopupMenuItem(
-                              value: ('id', 'asc'),
-                              child: Text(l10n.sortIdAsc),
-                            ),
-                            PopupMenuItem(
-                              value: ('random', 'desc'),
-                              child: Text(l10n.sortRandom),
-                            ),
-                          ],
-                          onSelected: (value) =>
-                              viewModel.setOrder(value.$1, value.$2),
                         ),
                       ),
                     ],
@@ -326,11 +376,26 @@ class _SearchScreenContentState extends State<SearchScreenContent> {
                   layoutStrategy: _layoutStrategy,
                   scrollController: _scrollController,
                   bottomWidget: viewModel.works.isNotEmpty
-                      ? PaginationControls(
-                          currentPage: viewModel.currentPage,
-                          totalPages: viewModel.totalPages,
-                          isLoading: viewModel.isLoading,
-                          onPageChanged: _onPageChanged,
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (viewModel.isLoadingMore)
+                                const Padding(
+                                  padding: EdgeInsets.only(bottom: 8),
+                                  child: CircularProgressIndicator(),
+                                ),
+                              Text(
+                                l10n.searchResultCount(
+                                  viewModel.works.length,
+                                  viewModel.totalCount ??
+                                      viewModel.works.length,
+                                ),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
                         )
                       : null,
                 );

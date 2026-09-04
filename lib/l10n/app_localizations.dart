@@ -937,6 +937,402 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'評価'**
   String get rating;
+
+  /// No description provided for @sortRatingAsc.
+  ///
+  /// In ja, this message translates to:
+  /// **'評価（低い順）'**
+  String get sortRatingAsc;
+
+  /// No description provided for @sortReviewCountAsc.
+  ///
+  /// In ja, this message translates to:
+  /// **'レビュー数（少ない順）'**
+  String get sortReviewCountAsc;
+
+  /// No description provided for @searchResultCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'全{total}件中{shown}件を表示'**
+  String searchResultCount(Object shown, Object total);
+
+  /// No description provided for @locale_language.
+  ///
+  /// In ja, this message translates to:
+  /// **'言語'**
+  String get locale_language;
+
+  /// No description provided for @locale_system.
+  ///
+  /// In ja, this message translates to:
+  /// **'システムに従う'**
+  String get locale_system;
+
+  /// No description provided for @locale_japanese.
+  ///
+  /// In ja, this message translates to:
+  /// **'日本語'**
+  String get locale_japanese;
+
+  /// No description provided for @locale_english.
+  ///
+  /// In ja, this message translates to:
+  /// **'English'**
+  String get locale_english;
+
+  /// No description provided for @mode_single.
+  ///
+  /// In ja, this message translates to:
+  /// **'1曲リピート'**
+  String get mode_single;
+
+  /// No description provided for @mode_loop.
+  ///
+  /// In ja, this message translates to:
+  /// **'全曲リピート'**
+  String get mode_loop;
+
+  /// No description provided for @mode_sequence.
+  ///
+  /// In ja, this message translates to:
+  /// **'順次再生'**
+  String get mode_sequence;
+
+  /// No description provided for @plbulk_edit.
+  ///
+  /// In ja, this message translates to:
+  /// **'編集'**
+  String get plbulk_edit;
+
+  /// No description provided for @plbulk_done.
+  ///
+  /// In ja, this message translates to:
+  /// **'完了'**
+  String get plbulk_done;
+
+  /// No description provided for @plbulk_selectAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'全選択'**
+  String get plbulk_selectAll;
+
+  /// No description provided for @plbulk_selectedCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}件選択中'**
+  String plbulk_selectedCount(Object count);
+
+  /// No description provided for @plbulk_deleteTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリストから削除'**
+  String get plbulk_deleteTitle;
+
+  /// No description provided for @plbulk_deleteConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'選択した{count}件をプレイリストから削除しますか？'**
+  String plbulk_deleteConfirm(Object count);
+
+  /// No description provided for @plbulk_deleteSuccess.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}件を削除しました'**
+  String plbulk_deleteSuccess(Object count);
+
+  /// No description provided for @plbulk_deleteFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'削除に失敗しました'**
+  String get plbulk_deleteFailed;
+
+  /// No description provided for @plbulk_deleteWithCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'削除（{count}件）'**
+  String plbulk_deleteWithCount(Object count);
+
+  /// No description provided for @rating_title.
+  ///
+  /// In ja, this message translates to:
+  /// **'作品を評価'**
+  String get rating_title;
+
+  /// No description provided for @rating_clear.
+  ///
+  /// In ja, this message translates to:
+  /// **'評価を解除'**
+  String get rating_clear;
+
+  /// No description provided for @dl_noAudio.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存できる音声ファイルがありません'**
+  String get dl_noAudio;
+
+  /// No description provided for @dl_partial.
+  ///
+  /// In ja, this message translates to:
+  /// **'{success}件保存完了、{failed}件失敗しました'**
+  String dl_partial(Object failed, Object success);
+
+  /// No description provided for @dl_allFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'{failed}件の保存に失敗しました'**
+  String dl_allFailed(Object failed);
+
+  /// No description provided for @dl_retry.
+  ///
+  /// In ja, this message translates to:
+  /// **'失敗分を再試行'**
+  String get dl_retry;
+
+  /// No description provided for @sortx_recommendOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'おすすめ順'**
+  String get sortx_recommendOrder;
+
+  /// No description provided for @sortx_popularOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'人気順'**
+  String get sortx_popularOrder;
+
+  /// No description provided for @hist_clearAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'履歴をすべて削除'**
+  String get hist_clearAll;
+
+  /// No description provided for @hist_noAudio.
+  ///
+  /// In ja, this message translates to:
+  /// **'再生できる音声ファイルがありません'**
+  String get hist_noAudio;
+
+  /// No description provided for @mark_saveTarget.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存先: {name}'**
+  String mark_saveTarget(Object name);
+
+  /// No description provided for @offline_available.
+  ///
+  /// In ja, this message translates to:
+  /// **'オフライン可'**
+  String get offline_available;
+
+  /// No description provided for @stats_title.
+  ///
+  /// In ja, this message translates to:
+  /// **'再生統計'**
+  String get stats_title;
+
+  /// No description provided for @stats_totalPlays.
+  ///
+  /// In ja, this message translates to:
+  /// **'履歴内件数'**
+  String get stats_totalPlays;
+
+  /// No description provided for @stats_uniqueWorks.
+  ///
+  /// In ja, this message translates to:
+  /// **'再生作品数'**
+  String get stats_uniqueWorks;
+
+  /// No description provided for @stats_activeDays.
+  ///
+  /// In ja, this message translates to:
+  /// **'記録日数'**
+  String get stats_activeDays;
+
+  /// No description provided for @stats_favoriteHour.
+  ///
+  /// In ja, this message translates to:
+  /// **'よく聴く時間帯'**
+  String get stats_favoriteHour;
+
+  /// No description provided for @stats_recentWeek.
+  ///
+  /// In ja, this message translates to:
+  /// **'直近7日の再生'**
+  String get stats_recentWeek;
+
+  /// No description provided for @stats_recentPlays.
+  ///
+  /// In ja, this message translates to:
+  /// **'最近の再生'**
+  String get stats_recentPlays;
+
+  /// No description provided for @stats_noData.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ再生履歴がありません'**
+  String get stats_noData;
+
+  /// No description provided for @stats_hourValue.
+  ///
+  /// In ja, this message translates to:
+  /// **'{hour}時台'**
+  String stats_hourValue(Object hour);
+
+  /// No description provided for @stats_noFavoriteHour.
+  ///
+  /// In ja, this message translates to:
+  /// **'データなし'**
+  String get stats_noFavoriteHour;
+
+  /// No description provided for @lyric_specifyManually.
+  ///
+  /// In ja, this message translates to:
+  /// **'手動で指定'**
+  String get lyric_specifyManually;
+
+  /// No description provided for @lyric_manualTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'字幕を手動で指定'**
+  String get lyric_manualTitle;
+
+  /// No description provided for @lyric_urlHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'字幕URLを入力（.lrc / .vtt）'**
+  String get lyric_urlHint;
+
+  /// No description provided for @lyric_load.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み込む'**
+  String get lyric_load;
+
+  /// No description provided for @lyric_emptyUrl.
+  ///
+  /// In ja, this message translates to:
+  /// **'URLを入力してください'**
+  String get lyric_emptyUrl;
+
+  /// No description provided for @lyric_invalidUrl.
+  ///
+  /// In ja, this message translates to:
+  /// **'有効なhttp(s) URLを入力してください'**
+  String get lyric_invalidUrl;
+
+  /// No description provided for @lyric_unsupportedFormat.
+  ///
+  /// In ja, this message translates to:
+  /// **'対応形式は .lrc / .vtt です'**
+  String get lyric_unsupportedFormat;
+
+  /// No description provided for @lyric_fileList.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じフォルダの字幕ファイル'**
+  String get lyric_fileList;
+
+  /// No description provided for @lyric_noCandidates.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じフォルダに字幕ファイルがありません'**
+  String get lyric_noCandidates;
+
+  /// No description provided for @lyric_loadFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'字幕の読み込みに失敗しました: {error}'**
+  String lyric_loadFailed(Object error);
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップ'**
+  String get backupTitle;
+
+  /// No description provided for @backupDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'設定・履歴・評価をJSONで保存・復元します'**
+  String get backupDescription;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In ja, this message translates to:
+  /// **'エクスポート（ファイル保存）'**
+  String get backupExport;
+
+  /// No description provided for @backupExportDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップを保存しました'**
+  String get backupExportDone;
+
+  /// No description provided for @backupExportFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'エクスポートに失敗しました: {error}'**
+  String backupExportFailed(Object error);
+
+  /// No description provided for @backupImportFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'インポート（ファイルから）'**
+  String get backupImportFile;
+
+  /// No description provided for @backupImportClipboard.
+  ///
+  /// In ja, this message translates to:
+  /// **'インポート（クリップボードから）'**
+  String get backupImportClipboard;
+
+  /// No description provided for @backupImportDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップを復元しました'**
+  String get backupImportDone;
+
+  /// No description provided for @backupImportFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'インポートに失敗しました: {error}'**
+  String backupImportFailed(Object error);
+
+  /// No description provided for @backupFileNotFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップファイルが見つかりません'**
+  String get backupFileNotFound;
+
+  /// No description provided for @backupClipboardTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'クリップボードからインポート'**
+  String get backupClipboardTitle;
+
+  /// No description provided for @backupClipboardHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップJSONを貼り付け'**
+  String get backupClipboardHint;
+
+  /// No description provided for @widget_resumeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'続きから再生'**
+  String get widget_resumeTitle;
+
+  /// No description provided for @widget_resumeSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'前回の続きから再生'**
+  String get widget_resumeSubtitle;
+
+  /// No description provided for @widget_resumeEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'続きから再生できる作品がありません'**
+  String get widget_resumeEmpty;
 }
 
 class _AppLocalizationsDelegate

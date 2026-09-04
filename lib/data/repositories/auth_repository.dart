@@ -26,7 +26,7 @@ class AuthRepository {
       if (jsonStr == null) return null;
 
       final authData = AuthResp.fromJson(json.decode(jsonStr));
-      AppLogger.info('读取认证数据成功: ${authData.user?.name}');
+      AppLogger.debug('读取认证数据成功');
       return authData;
     } catch (e) {
       AppLogger.error('读取认证数据失败', e);

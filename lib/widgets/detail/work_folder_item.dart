@@ -9,33 +9,21 @@ class WorkFolderItem extends StatelessWidget {
   final double indentation;
   final Function(Child file)? onFileTap;
 
-  // 支持的音频格式列表，按优先级排序
-  static const _audioFormats = ['.mp3', '.wav'];
-
-  // 静态变量用于跟踪第一个包含音频的文件夹的完整路径
-  static List<String>? _audioFolderPath;
-
-  // 静态方法用于重置展开状态
-  static void resetExpandState() {
-    _audioFolderPath = null;
-  }
+  /// M6注: 旧static _audioFolderPath共有状態は廃止。
+  /// 展開判定に必要なパスは親(WorkFilesList)で事前計算し、
+  /// [audioFolderPath]として引数で渡す。自身では保持・計算しない。
+  final List<String>? audioFolderPath;
 
   const WorkFolderItem({
     super.key,
     required this.folder,
     required this.indentation,
     this.onFileTap,
+    this.audioFolderPath,
   });
 
   bool _shouldExpandFolder(Child folder) {
-    // 如果还没有找到第一个音频文件夹，就搜索并记录
-    _audioFolderPath ??= FilePath.findFirstAudioFolderPath(
-        [folder],
-        formats: _audioFormats,
-      );
-
-    // 判断当前文件夹是否在音频文件夹的路径上
-    return FilePath.isInPath(_audioFolderPath, folder.title);
+    return FilePath.isInPath(audioFolderPath, folder.title);
   }
 
   @override
@@ -72,6 +60,7 @@ class WorkFolderItem extends StatelessWidget {
                           folder: child,
                           indentation: indentation + 16.0,
                           onFileTap: onFileTap,
+                          audioFolderPath: audioFolderPath,
                         )
                       : WorkFileItem(
                           file: child,

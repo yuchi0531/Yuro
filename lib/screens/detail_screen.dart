@@ -162,6 +162,17 @@ class DetailScreen extends StatelessWidget {
   }
 }
 
+/// M13注: l10n の dl_partial 生成署名は (failed, success) 順だが、
+/// 文面は {success}…{failed} 順のため位置引数のままでは順序ミスが起きやすい。
+/// 必ずこの名前付きラッパー経由で呼ぶこと（呼び出し側と文面の整合性を保つ）。
+String _dlPartialMessage(
+  AppLocalizations l10n, {
+  required int success,
+  required int failed,
+}) {
+  return l10n.dl_partial(failed, success);
+}
+
 /// 「全ファイルを保存」ボタンとダウンロード進捗表示
 class _DownloadSection extends StatelessWidget {
   final DetailViewModel viewModel;
@@ -189,32 +200,86 @@ class _DownloadSection extends StatelessWidget {
               l10n.saving(viewModel.downloadedCount, viewModel.totalCount),
               style: theme.textTheme.bodySmall,
             ),
-          ] else
-            OutlinedButton.icon(
-              onPressed: () async {
-                try {
-                  await viewModel.downloadWorkFiles();
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(l10n.saveComplete),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  }
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.saveFailed('$e'))),
-                    );
-                  }
-                }
-              },
-              icon: const Icon(Icons.download),
-              label: Text(l10n.downloadAll),
+          ] else ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => _download(context, retryOnly: false),
+                  icon: const Icon(Icons.download),
+                  label: Text(l10n.downloadAll),
+                ),
+                if (viewModel.hasDownloadFailure)
+                  OutlinedButton.icon(
+                    onPressed: () => _download(context, retryOnly: true),
+                    icon: const Icon(Icons.refresh),
+                    label: Text(
+                      '${l10n.dl_retry} (${viewModel.lastFailedCount})',
+                    ),
+                  ),
+              ],
             ),
+            if (viewModel.hasDownloadFailure)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  _dlPartialMessage(
+                    l10n,
+                    success: viewModel.lastSucceededCount,
+                    failed: viewModel.lastFailedCount,
+                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ),
+          ],
         ],
       ),
     );
+  }
+
+  Future<void> _download(BuildContext context, {required bool retryOnly}) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final result = retryOnly
+          ? await viewModel.retryFailedDownloads()
+          : await viewModel.downloadWorkFiles();
+      if (!context.mounted) return;
+      final String message;
+      if (result.isAllSuccess) {
+        message = l10n.saveComplete;
+      } else if (result.succeeded == 0) {
+        message = l10n.dl_allFailed(result.failed);
+      } else {
+        message = _dlPartialMessage(
+          l10n,
+          success: result.succeeded,
+          failed: result.failed,
+        );
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } on DownloadNoAudioException {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.dl_noAudio),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.saveFailed('$e'))),
+        );
+      }
+    }
   }
 }

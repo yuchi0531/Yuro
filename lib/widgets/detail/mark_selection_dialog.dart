@@ -22,17 +22,20 @@ class MarkSelectionDialog extends StatelessWidget {
   final MarkStatus? currentStatus;
   final Function(MarkStatus) onMarkSelected;
   final bool loading;
+  final String? defaultTargetName;
 
   const MarkSelectionDialog({
     super.key,
     this.currentStatus,
     required this.onMarkSelected,
     this.loading = false,
+    this.defaultTargetName,
   });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final targetName = defaultTargetName;
 
     return AlertDialog(
       backgroundColor: colorScheme.surfaceContainerHigh,
@@ -40,7 +43,22 @@ class MarkSelectionDialog extends StatelessWidget {
         AppLocalizations.of(context).markStatus,
         style: TextStyle(color: colorScheme.onSurface),
       ),
-      content: RadioGroup<MarkStatus>(
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (targetName != null && targetName.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                AppLocalizations.of(context).mark_saveTarget(targetName),
+                style: TextStyle(
+                  color: colorScheme.onSurface.withValues(alpha: 0.65),
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          RadioGroup<MarkStatus>(
         groupValue: currentStatus,
         onChanged: (MarkStatus? value) {
           if (loading || value == null) return;
@@ -82,7 +100,9 @@ class MarkSelectionDialog extends StatelessWidget {
               hoverColor: colorScheme.onSurface.withValues(alpha: 0.05),
             );
           }).toList(),
-        ),
+            ),
+          ),
+        ],
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),

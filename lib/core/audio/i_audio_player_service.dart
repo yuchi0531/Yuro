@@ -1,4 +1,5 @@
 import './models/audio_track_info.dart';
+import './models/play_mode.dart';
 import './models/playback_context.dart';
 
 abstract class IAudioPlayerService {
@@ -17,6 +18,9 @@ abstract class IAudioPlayerService {
   // 播放速度
   Future<void> setSpeed(double speed);
   double get speed;
+
+  // 再生モード
+  Future<void> setPlayMode(PlayMode mode);
 
   // 状态访问
   AudioTrackInfo? get currentTrack;

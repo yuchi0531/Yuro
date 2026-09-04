@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:asmrapp/core/theme/theme_controller.dart';
+import 'package:asmrapp/core/locale/locale_controller.dart';
 import 'package:asmrapp/core/platform/wakelock_controller.dart';
 import 'package:asmrapp/core/filter/blocklist_repository.dart';
+import 'package:asmrapp/core/backup/backup_service.dart';
 import 'package:asmrapp/screens/settings/cache_manager_screen.dart';
+import 'package:asmrapp/screens/stats_screen.dart';
 import 'package:asmrapp/l10n/app_localizations.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -17,6 +21,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _keywordController;
   List<String> _blocklist = [];
+  bool _backupBusy = false;
 
   /// プリセットのテーマカラー（色 → 表示名キー）
   static const List<(Color, String)> _presetColors = [
@@ -127,6 +132,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
             },
           ),
           const Divider(),
+          Consumer<LocaleController>(
+            builder: (context, localeController, _) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.language),
+                    title: Text(l10n.locale_language),
+                    subtitle: Text(
+                      _getLocaleText(localeController.appLocale, l10n),
+                    ),
+                  ),
+                  RadioGroup<AppLocale>(
+                    groupValue: localeController.appLocale,
+                    onChanged: (value) {
+                      if (value != null) {
+                        localeController.setAppLocale(value);
+                      }
+                    },
+                    child: Column(
+                      children: [
+                        RadioListTile<AppLocale>(
+                          title: Text(l10n.locale_system),
+                          value: AppLocale.system,
+                        ),
+                        RadioListTile<AppLocale>(
+                          title: Text(l10n.locale_japanese),
+                          value: AppLocale.ja,
+                        ),
+                        RadioListTile<AppLocale>(
+                          title: Text(l10n.locale_english),
+                          value: AppLocale.en,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          const Divider(),
           ListenableBuilder(
             listenable: GetIt.I<WakeLockController>(),
             builder: (context, _) {
@@ -153,8 +199,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
               );
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.bar_chart),
+            title: Text(l10n.stats_title),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const StatsScreen(),
+                ),
+              );
+            },
+          ),
           const Divider(),
           _buildBlocklistSection(),
+          const Divider(),
+          _buildBackupSection(),
         ],
       ),
     );
@@ -225,6 +286,211 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Future<void> _exportBackup() async {
+    if (_backupBusy) return;
+    setState(() => _backupBusy = true);
+    try {
+      final prefs = GetIt.I<SharedPreferences>();
+      final json = BackupService.exportToJson(prefs);
+      await BackupService.saveToFile(json);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).backupExportDone,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).backupExportFailed('$e'),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _backupBusy = false);
+    }
+  }
+
+  Future<void> _importFromFile() async {
+    if (_backupBusy) return;
+    setState(() => _backupBusy = true);
+    try {
+      final json = await BackupService.loadFromFile();
+      if (!mounted) return;
+      if (json == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).backupFileNotFound),
+          ),
+        );
+        return;
+      }
+      await _restoreBackupJson(json);
+    } finally {
+      if (mounted) setState(() => _backupBusy = false);
+    }
+  }
+
+  Future<void> _importFromClipboard() async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController();
+    final pasted = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.backupClipboardTitle),
+        content: TextField(
+          controller: controller,
+          maxLines: 8,
+          decoration: InputDecoration(hintText: l10n.backupClipboardHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: Text(l10n.confirm),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (pasted == null || pasted.isEmpty) return;
+    if (_backupBusy) return;
+    setState(() => _backupBusy = true);
+    try {
+      await _restoreBackupJson(pasted);
+    } finally {
+      if (mounted) setState(() => _backupBusy = false);
+    }
+  }
+
+  /// JSON を各 repository のキーに復元し、再起動不要で反映する。
+  Future<void> _restoreBackupJson(String json) async {
+    try {
+      final prefs = GetIt.I<SharedPreferences>();
+      await BackupService.importFromJson(prefs, json);
+      await _applyBackupToControllers();
+      await _loadBlocklist();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).backupImportDone),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).backupImportFailed('$e'),
+          ),
+        ),
+      );
+    }
+  }
+
+  /// 復元した SharedPreferences 値をコントローラに反映する（再起動不要）。
+  Future<void> _applyBackupToControllers() async {
+    final prefs = GetIt.I<SharedPreferences>();
+
+    final themeController = GetIt.I<ThemeController>();
+    final rawMode = prefs.getString(BackupService.keyThemeMode);
+    if (rawMode != null) {
+      for (final mode in ThemeMode.values) {
+        if (mode.toString() == rawMode) {
+          await themeController.setThemeMode(mode);
+          break;
+        }
+      }
+    }
+    final useDynamicColor = prefs.getBool(BackupService.keyUseDynamicColor);
+    if (useDynamicColor != null) {
+      await themeController.setUseDynamicColor(useDynamicColor);
+    }
+    final seedColor = prefs.getInt(BackupService.keySeedColor);
+    if (seedColor != null) {
+      await themeController.setSeedColor(Color(seedColor));
+    }
+
+    final localeController = GetIt.I<LocaleController>();
+    final rawLocale = prefs.getString(BackupService.keyAppLocale);
+    if (rawLocale != null) {
+      for (final locale in AppLocale.values) {
+        if (locale.name == rawLocale) {
+          await localeController.setAppLocale(locale);
+          break;
+        }
+      }
+    }
+
+    final wakeLockController = GetIt.I<WakeLockController>();
+    final wakeLock = prefs.getBool(BackupService.keyWakeLock);
+    if (wakeLock != null && wakeLockController.enabled != wakeLock) {
+      await wakeLockController.toggle();
+    }
+  }
+
+  Widget _buildBackupSection() {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.backup_outlined),
+              const SizedBox(width: 8),
+              Text(
+                l10n.backupTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.backupDescription,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          if (_backupBusy)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else ...[
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.upload_outlined),
+              title: Text(l10n.backupExport),
+              onTap: _exportBackup,
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.download_outlined),
+              title: Text(l10n.backupImportFile),
+              onTap: _importFromFile,
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.content_paste_outlined),
+              title: Text(l10n.backupImportClipboard),
+              onTap: _importFromClipboard,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   String _getThemeText(ThemeMode mode, AppLocalizations l10n) {
     switch (mode) {
       case ThemeMode.system:
@@ -233,6 +499,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return l10n.themeLight;
       case ThemeMode.dark:
         return l10n.themeDark;
+    }
+  }
+
+  String _getLocaleText(AppLocale mode, AppLocalizations l10n) {
+    switch (mode) {
+      case AppLocale.system:
+        return l10n.locale_system;
+      case AppLocale.ja:
+        return l10n.locale_japanese;
+      case AppLocale.en:
+        return l10n.locale_english;
     }
   }
 }
