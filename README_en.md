@@ -1,6 +1,6 @@
 # Yuro
 
-[中文说明](README.md)
+[日本語](README.md) [中文说明](README_cn.md)
 
 A third-party (unofficial) asmr.one client built with Flutter.
 

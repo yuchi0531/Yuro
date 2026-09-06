@@ -1,6 +1,6 @@
 # Yuro
 
-[English](README_en.md)
+[日本語](README.md) [English](README_en.md)
 
 一个使用 Flutter 构建的 asmr.one 第三方（非官方）客户端。
 
