@@ -11,14 +11,6 @@ class WorkTagsPanel extends StatelessWidget {
     required this.work,
   });
 
-  String _getLocalizedTagName(Tag tag) {
-    final zhName = tag.i18n?.zhCn?.name;
-    if (zhName != null) return zhName;
-    final jaName = tag.i18n?.jaJp?.name;
-    if (jaName != null) return jaName;
-    return tag.name ?? '';
-  }
-
   @override
   Widget build(BuildContext context) {
     return Wrap(
@@ -80,7 +72,7 @@ class WorkTagsPanel extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        _getLocalizedTagName(tag),
+                        tag.localizedName(Localizations.localeOf(context)),
                         style: TextStyle(
                           fontSize: 10,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
