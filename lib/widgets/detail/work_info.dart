@@ -13,16 +13,11 @@ class WorkInfo extends StatelessWidget {
     required this.work,
   });
 
-  String _getLocalizedTagName(Tag tag) {
-    final zhName = tag.i18n?.zhCn?.name;
-    if (zhName != null) return zhName;
-    final jaName = tag.i18n?.jaJp?.name;
-    if (jaName != null) return jaName;
-    return tag.name ?? '';
-  }
-
   void _onTagTap(BuildContext context, Tag tag) {
-    final keyword = tag.name ?? '';
+    // 検索キーワードも表示と同じく、現在の言語設定に合わせたタグ名を使う。
+    // asmr.one の検索はタグの各言語名を同一タグとして解決するため、
+    // どの言語の名前で検索しても結果は変わらない（実APIで確認済み）。
+    final keyword = tag.localizedName(Localizations.localeOf(context));
     if (keyword.isEmpty) return;
 
     AppLogger.debug('点击标签: $keyword');
@@ -48,7 +43,7 @@ class WorkInfo extends StatelessWidget {
               runSpacing: 8,
               children: work.tags!
                   .map((tag) => TagChip(
-                        text: _getLocalizedTagName(tag),
+                        text: tag.localizedName(Localizations.localeOf(context)),
                         onTap: () => _onTagTap(context, tag),
                       ))
                   .toList(),
